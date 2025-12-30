@@ -1,13 +1,24 @@
 """
 Authentication schemas.
 """
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field, field_validator
+import re
 
 
 class LoginRequest(BaseModel):
     """Login request schema."""
-    email: EmailStr
+    email: str = Field(..., description="User email address")
     password: str = Field(..., min_length=1)
+    
+    @field_validator('email')
+    @classmethod
+    def validate_email(cls, v: str) -> str:
+        """Validate email format, allowing .local domains for development."""
+        # Basic email pattern that allows .local domains
+        email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(email_pattern, v):
+            raise ValueError('Invalid email format')
+        return v.lower().strip()
 
 
 class TokenResponse(BaseModel):
