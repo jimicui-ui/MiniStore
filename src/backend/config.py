@@ -12,8 +12,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
     
     # Database
-    database_url: str = Field(..., description="Database connection string")
-    db_type: str = Field(default="mssql", description="Database type: mssql or mysql")
+    database_url: str = Field(..., description="Database connection string (MSSQL)")
     
     # API
     api_host: str = Field(default="0.0.0.0", description="API server host")

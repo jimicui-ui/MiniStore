@@ -26,7 +26,7 @@ The MiniStore backend is a Python-based REST API service built with **FastAPI**,
 - **Framework**: FastAPI (Python 3.10+)
 - **ORM**: SQLAlchemy
 - **Database Migrations**: Alembic
-- **Database**: Microsoft SQL Server (MSSQL) or MySQL
+- **Database**: Microsoft SQL Server (MSSQL)
 - **Validation**: Pydantic
 - **Authentication**: JWT (python-jose)
 - **Password Hashing**: passlib (bcrypt)
@@ -37,7 +37,7 @@ The MiniStore backend is a Python-based REST API service built with **FastAPI**,
 ### Architecture Principles
 - **API-First**: All functionality exposed via REST APIs
 - **Multi-Store Ready**: Designed to support multiple stores from day one
-- **Dual Database Support**: Compatible with both MSSQL and MySQL
+- **MSSQL Support**: Optimized for Microsoft SQL Server
 - **Type Safety**: Leverage Python type hints and Pydantic validation
 
 ---
@@ -111,9 +111,7 @@ src/backend/
 
 ### Required Software
 - **Python**: 3.10 or higher (3.11+ recommended)
-- **Database**: 
-  - Microsoft SQL Server (for development: `localhost:1433`)
-  - OR MySQL 8.0+
+- **Database**: Microsoft SQL Server (for development: `localhost:1433`)
 - **ODBC Driver**: For MSSQL, install "ODBC Driver 17 for SQL Server" (or later)
 - **Git**: For version control
 - **Virtual Environment**: Python `venv` (built-in)
@@ -161,8 +159,7 @@ pip install -r requirements.txt
 - `weasyprint` or `reportlab` - PDF generation
 - `jinja2` - Template engine
 - `python-dotenv` - Environment variable loading
-- `pyodbc` - MSSQL driver (for MSSQL)
-- `pymysql` or `mysqlclient` - MySQL driver (for MySQL)
+- `pyodbc` - MSSQL driver
 
 ### 4. Configure Environment Variables
 ```bash
@@ -182,10 +179,6 @@ CREATE DATABASE MiniStore;
 GO
 ```
 
-#### Create Database (MySQL)
-```sql
-CREATE DATABASE MiniStore CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
 
 ### 6. Run Database Migrations
 ```bash
@@ -533,7 +526,6 @@ Create a `.env` file in `src/backend/`:
 ```env
 # Database
 DATABASE_URL=mssql+pyodbc://sa:Admin123@localhost:1433/MiniStore?driver=ODBC+Driver+17+for+SQL+Server
-DB_TYPE=mssql
 
 # API
 API_HOST=0.0.0.0
@@ -1444,7 +1436,6 @@ async def create_order(...):
 ```bash
 # Check database is running
 # MSSQL: Check SQL Server service
-# MySQL: Check MySQL service
 
 # Verify connection string in .env
 # Test connection with database client

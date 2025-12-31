@@ -18,7 +18,7 @@ graph TB
     
     subgraph "Backend Services"
         API[Python API<br/>FastAPI]
-        DB[(Database<br/>MySQL/MSSQL)]
+        DB[(Database<br/>MSSQL)]
     end
     
     A -->|REST API| API
@@ -603,7 +603,7 @@ flowchart LR
 - Complete data model (stores, products, orders, payments, fulfillment, inventory)
 - Multi-language translation tables
 - Audit trail support
-- Dual database support (MySQL/MSSQL)
+- MSSQL database support
 
 ---
 

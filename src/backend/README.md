@@ -5,7 +5,7 @@ FastAPI-based backend API for MiniStore POS system.
 ## Features
 
 - **RESTful API** with FastAPI
-- **Database Support**: MSSQL and MySQL
+- **Database Support**: Microsoft SQL Server (MSSQL)
 - **Authentication**: JWT-based authentication with role-based access control
 - **Order Management**: Complete order lifecycle with status tracking
 - **Product Catalog**: Products, categories, options/modifiers
@@ -64,7 +64,7 @@ JWT_SECRET_KEY=your-secret-key-here
 
 ### 3. Create Database
 
-Run the database scripts in `database/mssql/` or `database/mysql/`:
+Run the database scripts in `database/mssql/`:
 
 ```bash
 # MSSQL

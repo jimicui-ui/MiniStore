@@ -5,9 +5,9 @@ This document defines the **high-level backend scope** for MiniStore Standard (P
 
 ### 2) Technology Constraints
 - **Backend**: Python (API-first)
-- **Database**: must support **MySQL** and **Microsoft SQL Server (MSSQL)**
-  - Prefer portable SQL and avoid vendor-specific features unless abstracted.
-  - Use a migrations approach that works for both engines (tooling choice TBD).
+- **Database**: **Microsoft SQL Server (MSSQL)**
+  - Use MSSQL-specific features as needed for optimal performance.
+  - Use Alembic for database migrations.
 
 ### 2.2) Database Connection Configuration
 For initial development and setup, the following database connection details are configured:
@@ -23,7 +23,7 @@ For initial development and setup, the following database connection details are
 - These credentials are for **development environment** only.
 - For production deployments, database credentials should be stored in environment variables or secure configuration management systems.
 - Connection strings should be configurable via environment variables (e.g., `DATABASE_URL`) to support different environments (development, staging, production).
-- The backend should support both MySQL and MSSQL connection configurations, with the database type determined by the connection string or configuration setting.
+- The backend uses MSSQL as the primary database.
 
 ### 2.3) Environment Variables & Configuration
 Backend configuration should be managed via environment variables for flexibility across environments. A simple `.env` file can be used for local development.
@@ -31,7 +31,6 @@ Backend configuration should be managed via environment variables for flexibilit
 #### Required Environment Variables:
 - **Database Configuration**:
   - `DATABASE_URL` - Database connection string (e.g., `mssql+pyodbc://sa:Admin123@localhost:1433/MiniStore?driver=ODBC+Driver+17+for+SQL+Server`)
-  - `DB_TYPE` - Database type: `mssql` or `mysql` (optional, can be inferred from connection string)
 
 - **API Configuration**:
   - `API_HOST` - API server host (default: `0.0.0.0`)
@@ -99,7 +98,6 @@ To set up the development environment, the following tools and versions are requ
 - **Virtual Environment**: Use `venv` (built-in) or `virtualenv` for Python dependency isolation
 - **Database**: 
   - Microsoft SQL Server (for MSSQL development) - SQL Server 2019 or later, or SQL Server Express
-  - MySQL 8.0+ (optional, for MySQL development)
 - **ODBC Driver**: For MSSQL connection, install "ODBC Driver 17 for SQL Server" (or later version)
 
 #### Frontend Requirements:
@@ -256,7 +254,7 @@ Based on project requirements (API-first, dual database support, comprehensive t
 
 #### ORM: **SQLAlchemy 2.0+**
 **SQLAlchemy** is the recommended ORM because:
-- **Dual Database Support**: Excellent support for both MySQL and MSSQL with portable queries
+- **MSSQL Support**: Excellent support for Microsoft SQL Server
 - **Mature & Stable**: Industry standard, well-documented, battle-tested
 - **Type Safety**: SQLAlchemy 2.0+ has excellent type hints support
 - **Flexibility**: Can write raw SQL when needed, supports complex queries
@@ -264,7 +262,7 @@ Based on project requirements (API-first, dual database support, comprehensive t
 
 #### Database Migrations: **Alembic**
 **Alembic** (SQLAlchemy's migration tool):
-- Works with both MySQL and MSSQL
+- Works with MSSQL
 - Version-controlled schema changes
 - Can generate migrations automatically from model changes
 - Supports data migrations
@@ -991,7 +989,7 @@ Testing is critical to ensure code quality and reliability. All backend code mus
    - Fast execution, no external dependencies.
 2. **Integration Tests**:
    - Test interactions between components (e.g., API + database).
-   - Test database operations with test database (MySQL/MSSQL).
+   - Test database operations with test database (MSSQL).
    - Test API endpoints with real request/response cycles.
 3. **API Tests** (End-to-End):
    - Test complete API workflows (e.g., create order → add items → submit → payment).
@@ -1025,7 +1023,7 @@ Testing is critical to ensure code quality and reliability. All backend code mus
   - Build must fail if coverage thresholds are not met.
 
 #### Test Data Management
-- **Test databases**: Use separate test databases (MySQL/MSSQL) for integration tests.
+- **Test databases**: Use separate test databases (MSSQL) for integration tests.
   - Test databases should be created/destroyed or reset before/after test runs.
   - Use database migrations in test setup.
   - Ensure tests are isolated (no shared state between tests).
@@ -1059,11 +1057,11 @@ Testing is critical to ensure code quality and reliability. All backend code mus
   - HTML reports should be generated and stored (e.g., in CI/CD artifacts).
   - Coverage trends should be tracked over time (optional but recommended).
 
-### 11) Compatibility Notes (MySQL + MSSQL)
-- Use portable data types (e.g., avoid engine-specific JSON features unless abstracted).
+### 11) Compatibility Notes (MSSQL)
+- Use MSSQL-specific data types as needed for optimal performance.
 - Be explicit about timezone handling (store timezone vs UTC storage; approach TBD).
-- Avoid relying on case-sensitive collations unless explicitly configured.
-- Migrations must be tested on both engines.
+- Use appropriate MSSQL collations for case sensitivity requirements.
+- Migrations must be tested on MSSQL.
 
 ### 12) Open Questions (To finalize in detailed design)
 - Exact role set and permissions per portal.

@@ -79,8 +79,8 @@ The Pro edition will extend Standard with (non-exhaustive):
   - Separate frontends/areas for Admin, Customer, Cashier, Inventory (implementation may be multi-app or single app with role-based routing; decision TBD).
   - **Responsive Design**: All frontend portals must implement responsive design using modern CSS techniques (CSS Grid, Flexbox, media queries) to support desktop, tablet, and mobile devices.
 - **Backend services**: Python (API-first)
-- **Database**: must support **MySQL or Microsoft SQL Server (MSSQL)**.
-  - Data model and queries should be designed to remain compatible with both (avoid vendor-specific SQL unless abstracted).
+- **Database**: **Microsoft SQL Server (MSSQL)**.
+  - Data model and queries are optimized for MSSQL.
   - **Initial Database Configuration (Development)**:
     - **Server**: `localhost:1433` (MSSQL)
     - **Database Name**: `MiniStore`
@@ -100,7 +100,7 @@ Suggested structure (adjustable later):
 - `src/backend/`
   - `src/backend/api/` (Python API service)
   - `src/backend/domain/` (shared business logic, models)
-  - `src/backend/db/` (DB adapters/migrations; supports MySQL and MSSQL)
+  - `src/backend/db/` (DB adapters/migrations; MSSQL)
   - `src/backend/tests/` (separate test project; API tests, unit tests, integration tests)
 
 ### 7) Cross-Cutting Requirements (Applies to all portals)

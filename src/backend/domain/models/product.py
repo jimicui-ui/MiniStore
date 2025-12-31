@@ -16,7 +16,7 @@ class Product(Base):
     category_id = Column(Integer, ForeignKey("categories.id", ondelete="NO ACTION"), nullable=True, index=True)
     sku = Column(String(100), nullable=True, index=True)
     name = Column(String(255), nullable=False)
-    description = Column(Text, nullable=True)  # NVARCHAR(MAX) in MSSQL, TEXT in MySQL
+    description = Column(Text, nullable=True)  # NVARCHAR(MAX) in MSSQL
     base_price = Column(Numeric(10, 2), nullable=False)
     is_active = Column(Boolean, nullable=False, default=True)
     image_url = Column(String(500), nullable=False)  # Required for customer-facing
