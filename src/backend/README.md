@@ -39,10 +39,6 @@ src/backend/
 │   ├── security.py       # Password hashing, JWT tokens
 │   ├── file_upload.py    # File upload handling
 │   └── receipt_generator.py  # Receipt generation
-├── tests/                # Test suite
-│   ├── unit/             # Unit tests
-│   ├── api/              # API endpoint tests
-│   └── integration/      # Integration tests
 ├── config.py             # Configuration management
 ├── requirements.txt      # Python dependencies
 └── alembic.ini           # Alembic configuration
@@ -96,19 +92,6 @@ Once the server is running, visit:
 - **Swagger UI**: http://localhost:8000/docs
 - **ReDoc**: http://localhost:8000/redoc
 
-## Testing
-
-```bash
-# Run all tests
-pytest
-
-# Run with coverage
-pytest --cov=. --cov-report=html
-
-# Run specific test file
-pytest tests/unit/test_auth_service.py
-```
-
 ## API Endpoints
 
 ### Authentication
@@ -158,11 +141,6 @@ See full API documentation at `/docs` endpoint.
 - Follow PEP 8
 - Use type hints
 - Document all public functions
-
-### Testing Requirements
-- Unit tests: >95% coverage
-- API tests: 100% endpoint coverage
-- Integration tests: Critical workflows
 
 ## License
 

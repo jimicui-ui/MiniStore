@@ -9,7 +9,6 @@
 6. [Code Organization](#code-organization)
 7. [Database Management](#database-management)
 8. [API Development](#api-development)
-9. [Testing](#testing)
 10. [Configuration](#configuration)
 11. [Common Tasks](#common-tasks)
 12. [Business Logic & Rules](#business-logic--rules)
@@ -31,7 +30,6 @@ The MiniStore backend is a Python-based REST API service built with **FastAPI**,
 - **Validation**: Pydantic
 - **Authentication**: JWT (python-jose)
 - **Password Hashing**: passlib (bcrypt)
-- **Testing**: pytest, coverage.py
 - **File Uploads**: python-multipart
 - **PDF Generation**: weasyprint or reportlab
 - **Templates**: Jinja2
@@ -40,7 +38,6 @@ The MiniStore backend is a Python-based REST API service built with **FastAPI**,
 - **API-First**: All functionality exposed via REST APIs
 - **Multi-Store Ready**: Designed to support multiple stores from day one
 - **Dual Database Support**: Compatible with both MSSQL and MySQL
-- **Comprehensive Testing**: 100% API coverage, >95% unit test coverage
 - **Type Safety**: Leverage Python type hints and Pydantic validation
 
 ---
@@ -122,7 +119,7 @@ src/backend/
 - **Virtual Environment**: Python `venv` (built-in)
 
 ### Optional Tools
-- **Postman** or **Insomnia**: For API testing
+- **Postman** or **Insomnia**: For API development and testing
 - **Database Client**: SQL Server Management Studio (SSMS) or Azure Data Studio for MSSQL
 - **VS Code** or **PyCharm**: Recommended IDE
 
@@ -163,9 +160,6 @@ pip install -r requirements.txt
 - `python-multipart` - File uploads
 - `weasyprint` or `reportlab` - PDF generation
 - `jinja2` - Template engine
-- `pytest` - Testing framework
-- `pytest-cov` - Coverage reporting
-- `httpx` - HTTP client for testing
 - `python-dotenv` - Environment variable loading
 - `pyodbc` - MSSQL driver (for MSSQL)
 - `pymysql` or `mysqlclient` - MySQL driver (for MySQL)
@@ -246,22 +240,9 @@ git checkout -b feature/your-feature-name
 
 ### 2. Make Changes
 - Follow code organization guidelines
-- Write tests for new functionality
 - Update API documentation if needed
 
-### 3. Run Tests
-```bash
-# Run all tests
-pytest
-
-# Run with coverage
-pytest --cov=. --cov-report=html
-
-# Run specific test file
-pytest tests/unit/test_order_service.py
-```
-
-### 4. Check Code Quality
+### 3. Check Code Quality
 ```bash
 # Linting (if configured)
 flake8 .
@@ -444,7 +425,7 @@ alembic downgrade <revision_id>
 
 ### Migration Best Practices
 - Always review auto-generated migrations before applying
-- Test migrations on development database first
+- Test migrations on development database first (manually verify)
 - Never edit existing migrations that have been applied to production
 - Use data migrations for seed data or data transformations
 - Keep migrations small and focused
@@ -540,94 +521,6 @@ All list endpoints support pagination:
 - Never expose sensitive information in error messages
 
 ---
-
-## Testing
-
-### Test Structure
-```
-tests/
-├── unit/              # Unit tests (domain logic, services)
-├── integration/       # Integration tests (database, external services)
-└── api/              # API endpoint tests
-```
-
-### Running Tests
-
-```bash
-# Run all tests
-pytest
-
-# Run with coverage
-pytest --cov=. --cov-report=html --cov-report=term
-
-# Run specific test file
-pytest tests/api/test_orders.py
-
-# Run specific test
-pytest tests/api/test_orders.py::test_create_order
-
-# Run with verbose output
-pytest -v
-
-# Run with print statements
-pytest -s
-```
-
-### Test Requirements
-- **API Coverage**: 100% of all API endpoints
-- **Unit Test Coverage**: >95% code coverage
-- **Build-time Reporting**: Coverage reports generated during CI/CD
-
-### Writing Tests
-
-**Example API Test:**
-```python
-import pytest
-from fastapi.testclient import TestClient
-from api.main import app
-
-client = TestClient(app)
-
-def test_create_order():
-    # Login first
-    response = client.post("/api/v1/auth/login", json={
-        "email": "cashier@test.com",
-        "password": "password123"
-    })
-    token = response.json()["data"]["access_token"]
-    
-    # Create order
-    headers = {"Authorization": f"Bearer {token}"}
-    order_data = {
-        "store_id": 1,
-        "items": [
-            {"product_id": 1, "quantity": 2}
-        ]
-    }
-    response = client.post("/api/v1/orders", json=order_data, headers=headers)
-    
-    assert response.status_code == 201
-    assert "order_number" in response.json()["data"]
-```
-
-**Example Unit Test:**
-```python
-import pytest
-from domain.services.order_service import OrderService
-from domain.exceptions import ValidationError
-
-def test_order_service_calculate_totals():
-    service = OrderService(db=None)  # Mock DB
-    items = [
-        {"product_id": 1, "quantity": 2, "price": 10.00},
-        {"product_id": 2, "quantity": 1, "price": 5.00}
-    ]
-    totals = service._calculate_totals(items)
-    
-    assert totals["subtotal_amount"] == 25.00
-    assert totals["tax_amount"] == 2.50  # Assuming 10% tax
-    assert totals["total_amount"] == 27.50
-```
 
 ---
 
@@ -735,9 +628,9 @@ from api.routes import discounts
 app.include_router(discounts.router)
 ```
 
-5. **Write Tests** (`tests/api/`)
+5. **Verify Functionality** (manually or via API client)
 ```python
-def test_create_discount():
+# Example: Create discount via API
     ...
 ```
 
@@ -1540,15 +1433,6 @@ async def create_order(...):
 - Use async/await for I/O operations
 - Profile and optimize bottlenecks
 
-### Testing
-- Write tests before or alongside code (TDD)
-- Test edge cases and error conditions
-- Keep tests independent and isolated
-- Use fixtures for common test data
-- Mock external dependencies
-- **Coverage Requirements**: 100% API coverage, >95% unit test coverage
-- Generate coverage reports during build
-- Use separate test database for integration tests
 
 ---
 
@@ -1594,15 +1478,6 @@ async def create_order(...):
 # Linux/Mac: lsof -i :8000
 ```
 
-### Test Failures
-
-**Problem**: Tests fail with database errors
-```bash
-# Ensure test database is set up
-# Check test database connection string
-# Run migrations on test database
-# Clear test database: pytest --setup-db
-```
 
 ---
 
@@ -1632,7 +1507,6 @@ async def create_order(...):
 - **SQLAlchemy Documentation**: https://docs.sqlalchemy.org/
 - **Alembic Documentation**: https://alembic.sqlalchemy.org/
 - **Pydantic Documentation**: https://docs.pydantic.dev/
-- **Pytest Documentation**: https://docs.pytest.org/
 - **WeasyPrint Documentation**: https://weasyprint.org/ (for PDF generation)
 - **Jinja2 Documentation**: https://jinja.palletsprojects.com/ (for templates)
 

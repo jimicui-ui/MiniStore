@@ -8,7 +8,7 @@ from jinja2 import Template
 from io import BytesIO
 import os
 
-# Make weasyprint optional for testing environments
+# Make weasyprint optional
 try:
     from weasyprint import HTML
     WEASYPRINT_AVAILABLE = True
@@ -118,10 +118,6 @@ def generate_receipt_pdf(
 ) -> bytes:
     """Generate receipt PDF content."""
     if not WEASYPRINT_AVAILABLE:
-        # In test environments, return empty bytes or raise a helpful error
-        if os.getenv("ENVIRONMENT") == "test":
-            # Return minimal PDF structure for testing
-            return b"%PDF-1.4\n1 0 obj\n<<\n/Type /Catalog\n>>\nendobj\nxref\n0 1\ntrailer\n<<\n/Root 1 0 R\n>>\n%%EOF"
         raise RuntimeError(
             "WeasyPrint is not available. Please install it and its dependencies. "
             "See: https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation"

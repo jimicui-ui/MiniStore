@@ -542,7 +542,13 @@ class OrderService:
             opt_qty = option_data.get("quantity", 1)
             
             if option_id in product_options and value_id in product_options[option_id]["values"]:
-                price_delta = product_options[option_id]["values"][value_id]["price_delta"]
+                value_data = product_options[option_id]["values"][value_id]
+                # Handle both dict structure and ProductOptionValue object
+                if isinstance(value_data, dict):
+                    price_delta = value_data["price_delta"]
+                else:
+                    # It's a ProductOptionValue object
+                    price_delta = value_data.price_delta
                 options_total_delta += price_delta * opt_qty
         
         # Calculate final unit price with options
@@ -654,8 +660,10 @@ class OrderService:
             for role in user.roles:
                 if role.name == "Customer":
                     return "customer"
-        # Default to cashier for Admin/Cashier roles or unknown
-        return "cashier"
+            # User has roles but none is "Customer" - default to cashier
+            return "cashier"
+        # User has no roles - treat as customer
+        return "customer"
     
     def _generate_order_number(self, store_timezone: str) -> str:
         """Generate unique order number using store's timezone."""

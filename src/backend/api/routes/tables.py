@@ -14,7 +14,7 @@ from api.schemas.tables import (
 from domain.services.table_service import TableService
 from domain.models.user import User
 
-router = APIRouter(prefix="/tables", tags=["tables"])
+router = APIRouter(tags=["tables"])
 
 
 @router.get("/stores/{store_id}/tables", response_model=List[TableResponse], status_code=status.HTTP_200_OK)

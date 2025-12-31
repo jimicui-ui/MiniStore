@@ -101,28 +101,17 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     return require_role("Admin")(current_user)
 
 
-def require_cashier_or_admin(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> User:
-    """Require Cashier or Admin role."""
-    from domain.models.user import user_roles_table, Role
-    from sqlalchemy.orm import joinedload
+def require_cashier_or_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Require Cashier, Admin, or InventoryStaff role."""
+    # get_current_user already loads roles with joinedload and forces evaluation
+    role_names = [role.name for role in current_user.roles]
     
-    # Re-query user with roles to ensure they're loaded
-    # This handles cases where roles might not be loaded from the initial query
-    user_with_roles = db.query(User).options(joinedload(User.roles)).filter(User.id == current_user.id).first()
-    if user_with_roles:
-        roles_list = list(user_with_roles.roles)
-        role_names = [role.name for role in roles_list]
-    else:
-        # Fallback: query roles directly from association table
-        roles = db.query(Role).join(user_roles_table).filter(
-            user_roles_table.c.user_id == current_user.id
-        ).all()
-        role_names = [role.name for role in roles]
-    
-    if "Admin" not in role_names and "Cashier" not in role_names:
+    # Allow Admin, Cashier, or InventoryStaff roles
+    allowed_roles = ["Admin", "Cashier", "InventoryStaff"]
+    if not any(role in role_names for role in allowed_roles):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Requires Cashier or Admin role. User has roles: {role_names}",
+            detail=f"Requires one of {allowed_roles} role. User has roles: {role_names}",
         )
     return current_user
 
