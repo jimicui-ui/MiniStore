@@ -124,6 +124,7 @@ async def mark_task_ready(
     """Mark order as ready for pickup."""
     from domain.models.fulfillment import FulfillmentTask
     from domain.models.order import OrderItem
+    from domain.exceptions import NotFoundError
     from datetime import datetime
     
     task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
@@ -158,6 +159,7 @@ async def complete_fulfillment_task(
 ):
     """Mark order as completed."""
     from domain.models.fulfillment import FulfillmentTask
+    from domain.exceptions import NotFoundError
     from datetime import datetime
     
     task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
@@ -184,6 +186,7 @@ async def cancel_fulfillment_task(
 ):
     """Cancel fulfillment task."""
     from domain.models.fulfillment import FulfillmentTask
+    from domain.exceptions import NotFoundError
     
     task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
     if not task:

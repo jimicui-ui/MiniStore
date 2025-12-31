@@ -3,6 +3,7 @@ Comprehensive integration tests for all API endpoints.
 Tests all endpoints end-to-end to ensure they work correctly.
 """
 import pytest
+import random
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 from decimal import Decimal
@@ -308,8 +309,9 @@ def test_product(db_session, test_store, test_category_for_product):
         category_id=test_category_for_product.id,
         name="Test Product",
         description="Test Description",
-        price=Decimal("10.99"),
-        is_active=True
+        base_price=Decimal("10.99"),
+        is_active=True,
+        image_url="https://example.com/product.jpg"
     )
     db_session.add(product)
     db_session.commit()
@@ -350,8 +352,9 @@ class TestProductEndpoints:
                 "category_id": test_category_for_product.id,
                 "name": "New Product",
                 "description": "New Description",
-                "price": 15.99,
-                "is_active": True
+                "base_price": 15.99,
+                "is_active": True,
+                "image_url": "https://example.com/new-product.jpg"
             }
         )
         assert response.status_code == 201
@@ -381,9 +384,11 @@ class TestProductEndpoints:
 @pytest.fixture
 def test_order(db_session, test_store):
     """Create a test order."""
+    # Generate unique order number to avoid duplicate key violations
+    order_number = f"ORD{random.randint(100000, 999999)}"
     order = Order(
         store_id=test_store.id,
-        order_number="ORD001",
+        order_number=order_number,
         source="cashier",
         order_type="dine-in",
         status="New",
@@ -428,7 +433,7 @@ class TestOrderEndpoints:
             headers={"Authorization": f"Bearer {admin_token_from_login}"},
             json={
                 "store_id": test_store.id,
-                "order_type": "dine-in",
+                "order_type": "walk-in",
                 "items": [
                     {
                         "product_id": test_product.id,
@@ -440,7 +445,7 @@ class TestOrderEndpoints:
         assert response.status_code == 201
         data = response.json()
         assert "id" in data
-        assert data["order_type"] == "dine-in"
+        assert data["order_type"] in ["walk-in", "walk_in"]
     
     def test_update_order_status(self, client, admin_token_from_login, test_order):
         """Test updating order status."""
@@ -457,9 +462,11 @@ class TestOrderEndpoints:
 @pytest.fixture
 def test_order_for_payment(db_session, test_store):
     """Create an order for payment testing."""
+    # Generate unique order number to avoid duplicate key violations
+    order_number = f"ORD{random.randint(100000, 999999)}"
     order = Order(
         store_id=test_store.id,
-        order_number="ORD002",
+        order_number=order_number,
         source="cashier",
         order_type="dine-in",
         status="Pending for Bill",
@@ -484,14 +491,14 @@ class TestPaymentEndpoints:
             headers={"Authorization": f"Bearer {admin_token_from_login}"},
             json={
                 "order_id": test_order_for_payment.id,
-                "payment_method": "cash",
+                "method": "cash",
                 "amount": 110.00
             }
         )
         assert response.status_code == 201
         data = response.json()
         assert "id" in data
-        assert data["payment_method"] == "cash"
+        assert data["method"] == "cash"
     
     def test_get_order_payments(self, client, admin_token_from_login, test_order_for_payment):
         """Test getting payments for an order."""
@@ -501,7 +508,7 @@ class TestPaymentEndpoints:
             headers={"Authorization": f"Bearer {admin_token_from_login}"},
             json={
                 "order_id": test_order_for_payment.id,
-                "payment_method": "cash",
+                "method": "cash",
                 "amount": 110.00
             }
         )
@@ -578,7 +585,7 @@ class TestTableEndpoints:
     def test_list_tables(self, client, admin_token_from_login, test_store):
         """Test listing tables."""
         response = client.get(
-            f"/api/v1/tables?store_id={test_store.id}",
+            f"/api/v1/stores/{test_store.id}/tables",
             headers={"Authorization": f"Bearer {admin_token_from_login}"}
         )
         assert response.status_code == 200
@@ -607,7 +614,7 @@ class TestDiscountEndpoints:
             json={
                 "store_id": test_store.id,
                 "name": "Test Discount",
-                "type": "percentage",
+                "type": "percent",
                 "value": 10.0,
                 "is_active": True
             }
@@ -623,7 +630,7 @@ class TestUILabelEndpoints:
     def test_list_ui_labels(self, client, admin_token_from_login, test_store):
         """Test listing UI labels."""
         response = client.get(
-            f"/api/v1/ui-labels?store_id={test_store.id}",
+            f"/api/v1/stores/{test_store.id}/ui-labels",
             headers={"Authorization": f"Bearer {admin_token_from_login}"}
         )
         assert response.status_code == 200

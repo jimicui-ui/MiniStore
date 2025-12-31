@@ -120,6 +120,10 @@ def test_update_order_success(client, test_store, test_user, admin_token, db_ses
     from tests.conftest import create_test_order
     order = create_test_order(db_session, test_store.id, "dine_in", "New", 20.00)
     
+    # Ensure order is committed and visible
+    db_session.commit()
+    db_session.refresh(order)
+    
     response = client.put(
         f"/api/v1/orders/{order.id}",
         json={
@@ -139,6 +143,10 @@ def test_cancel_order_success(client, test_store, test_user, admin_token, db_ses
     """Test successful order cancellation."""
     from tests.conftest import create_test_order
     order = create_test_order(db_session, test_store.id, "dine_in", "New", 20.00)
+    
+    # Ensure order is committed and visible
+    db_session.commit()
+    db_session.refresh(order)
     
     response = client.delete(
         f"/api/v1/orders/{order.id}",

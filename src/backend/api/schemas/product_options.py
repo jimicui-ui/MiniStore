@@ -50,7 +50,7 @@ class ProductOptionResponse(BaseModel):
 class ProductOptionValueCreate(BaseModel):
     """Product option value create schema."""
     store_id: int
-    option_id: int
+    option_id: Optional[int] = None  # Comes from URL path, not JSON
     name: str
     price_delta: Decimal = 0.0
     is_active: bool = True

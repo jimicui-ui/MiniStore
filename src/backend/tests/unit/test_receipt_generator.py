@@ -2,6 +2,7 @@
 Unit tests for receipt generator utilities.
 """
 import pytest
+import random
 from decimal import Decimal
 from datetime import datetime
 from utils.receipt_generator import (
@@ -17,9 +18,11 @@ from sqlalchemy.orm import joinedload
 @pytest.fixture
 def test_order_with_items(db_session, test_store):
     """Create a test order."""
+    # Generate unique order number to avoid duplicate key violations
+    order_number = f"ORD{random.randint(100000, 999999)}"
     order = Order(
         store_id=test_store.id,
-        order_number="ORD-001",
+        order_number=order_number,
         source="cashier",
         order_type="dine_in",
         status="Paid",
@@ -79,7 +82,7 @@ def test_generate_receipt_html(test_order_with_items):
     
     assert isinstance(html, str)
     assert "Test Store" in html
-    assert "ORD-001" in html
+    assert test_order_with_items.order_number in html
     assert "Test Product" in html
     assert "50.00" in html or "50" in html
     assert "49.50" in html or "49" in html

@@ -35,13 +35,15 @@ def test_list_ui_labels_success(client, test_store, test_user, auth_token, db_se
 
 def test_list_ui_labels_with_language(client, test_store, test_user, auth_token, db_session):
     """Test listing UI labels with language filter."""
-    label_en = UILabel(
+    from domain.models.ui_label import UILabelTranslation
+    
+    label_en = UILabelTranslation(
         store_id=test_store.id,
         label_key="welcome",
         language_code="en",
         label_value="Welcome"
     )
-    label_fr = UILabel(
+    label_fr = UILabelTranslation(
         store_id=test_store.id,
         label_key="welcome",
         language_code="fr",

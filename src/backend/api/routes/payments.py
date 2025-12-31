@@ -107,8 +107,18 @@ async def update_payment(
     """Update payment (void, refund status)."""
     from api.schemas.payments import PaymentUpdate
     from domain.exceptions import ValidationError
+    from pydantic import ValidationError as PydanticValidationError
     
-    update_data = PaymentUpdate(**payment_update)
+    try:
+        update_data = PaymentUpdate(**payment_update)
+    except PydanticValidationError as e:
+        # Return 422 for validation errors (e.g., invalid status value)
+        error_details = e.errors()
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=error_details
+        )
+    
     service = PaymentService(db)
     payment = service.get_payment(payment_id)
     

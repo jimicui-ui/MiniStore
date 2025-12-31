@@ -8,7 +8,6 @@ from typing import Optional
 
 class UILabelCreate(BaseModel):
     """UI label create/update schema."""
-    store_id: int
     label_key: str = Field(..., min_length=1)
     language_code: str = Field(..., pattern="^(en|fr|zh)$")
     label_value: str = Field(..., min_length=1)

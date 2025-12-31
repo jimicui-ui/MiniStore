@@ -52,7 +52,11 @@ def get_current_user(
                 detail="Invalid token payload",
             )
     
-    user = db.query(User).filter(User.id == user_id).first()
+    from sqlalchemy.orm import joinedload
+    from domain.models.user import user_roles_table, Role
+    
+    # Query user with roles eagerly loaded
+    user = db.query(User).options(joinedload(User.roles)).filter(User.id == user_id).first()
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -64,6 +68,10 @@ def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is disabled",
         )
+    
+    # Ensure roles are loaded by accessing the relationship
+    # Convert to list to force evaluation
+    roles_list = list(user.roles)
     
     return user
 
@@ -93,13 +101,28 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     return require_role("Admin")(current_user)
 
 
-def require_cashier_or_admin(current_user: User = Depends(get_current_user)) -> User:
+def require_cashier_or_admin(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> User:
     """Require Cashier or Admin role."""
-    role_names = [role.name for role in current_user.roles]
+    from domain.models.user import user_roles_table, Role
+    from sqlalchemy.orm import joinedload
+    
+    # Re-query user with roles to ensure they're loaded
+    # This handles cases where roles might not be loaded from the initial query
+    user_with_roles = db.query(User).options(joinedload(User.roles)).filter(User.id == current_user.id).first()
+    if user_with_roles:
+        roles_list = list(user_with_roles.roles)
+        role_names = [role.name for role in roles_list]
+    else:
+        # Fallback: query roles directly from association table
+        roles = db.query(Role).join(user_roles_table).filter(
+            user_roles_table.c.user_id == current_user.id
+        ).all()
+        role_names = [role.name for role in roles]
+    
     if "Admin" not in role_names and "Cashier" not in role_names:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Requires Cashier or Admin role",
+            detail=f"Requires Cashier or Admin role. User has roles: {role_names}",
         )
     return current_user
 

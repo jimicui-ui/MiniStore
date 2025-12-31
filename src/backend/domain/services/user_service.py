@@ -41,7 +41,8 @@ class UserService:
             query = query.join(User.roles).filter(Role.id == role_id)
         
         total = query.count()
-        users = query.offset((page - 1) * limit).limit(limit).all()
+        # MSSQL requires ORDER BY when using OFFSET/LIMIT
+        users = query.order_by(User.id).offset((page - 1) * limit).limit(limit).all()
         
         return users, total
     

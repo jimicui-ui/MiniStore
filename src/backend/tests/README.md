@@ -53,9 +53,17 @@ Then open `htmlcov/index.html` in a browser.
 
 ## Test Database
 
-Tests use an in-memory SQLite database by default (configured in `conftest.py`).
+All tests use MSSQL database configured via `DATABASE_URL` environment variable in `.env` file.
 
-For integration tests that require a real database, set the `TEST_DATABASE_URL` environment variable.
+**Required Setup:**
+1. Ensure you have a `.env` file in the `src/backend/` directory
+2. Set `DATABASE_URL` to your MSSQL connection string:
+   ```
+   DATABASE_URL=mssql+pyodbc://sa:Admin123@localhost:1433/MiniStore?driver=ODBC+Driver+17+for+SQL+Server
+   ```
+3. Ensure the database exists and tables are created (run migration scripts if needed)
+
+**Note:** Tests use transactions with rollback to clean up test data after each test, so your database data should remain intact.
 
 ## Writing Tests
 

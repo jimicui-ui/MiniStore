@@ -142,8 +142,16 @@ class TranslationService:
         name: str
     ) -> ProductOptionTranslation:
         """Create or update product option translation."""
+        from domain.models.product import ProductOption
+        from domain.exceptions import ValidationError, NotFoundError
+        
         if language_code not in ["en", "fr", "zh"]:
             raise ValidationError("Invalid language code. Must be en, fr, or zh")
+        
+        # Get option to retrieve store_id
+        option = self.db.query(ProductOption).filter(ProductOption.id == option_id).first()
+        if not option:
+            raise NotFoundError("ProductOption", option_id)
         
         translation = self.db.query(ProductOptionTranslation).filter(
             ProductOptionTranslation.option_id == option_id,
@@ -154,6 +162,7 @@ class TranslationService:
             translation.name = name
         else:
             translation = ProductOptionTranslation(
+                store_id=option.store_id,
                 option_id=option_id,
                 language_code=language_code,
                 name=name
@@ -178,8 +187,16 @@ class TranslationService:
         name: str
     ) -> ProductOptionValueTranslation:
         """Create or update product option value translation."""
+        from domain.models.product import ProductOptionValue
+        from domain.exceptions import ValidationError, NotFoundError
+        
         if language_code not in ["en", "fr", "zh"]:
             raise ValidationError("Invalid language code. Must be en, fr, or zh")
+        
+        # Get value to retrieve store_id
+        value = self.db.query(ProductOptionValue).filter(ProductOptionValue.id == value_id).first()
+        if not value:
+            raise NotFoundError("ProductOptionValue", value_id)
         
         translation = self.db.query(ProductOptionValueTranslation).filter(
             ProductOptionValueTranslation.value_id == value_id,
@@ -190,6 +207,7 @@ class TranslationService:
             translation.name = name
         else:
             translation = ProductOptionValueTranslation(
+                store_id=value.store_id,
                 value_id=value_id,
                 language_code=language_code,
                 name=name

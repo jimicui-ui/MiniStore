@@ -15,6 +15,11 @@ async def serve_file(
     filename: str
 ):
     """Serve uploaded files (products, branding assets)."""
+    from urllib.parse import unquote
+    
+    # URL decode the file_type in case it's encoded (e.g., branding%2Flogo -> branding/logo)
+    file_type = unquote(file_type)
+    
     # Validate file type
     valid_types = ["products", "branding/icon", "branding/logo", "branding/background"]
     if file_type not in valid_types:
@@ -23,8 +28,13 @@ async def serve_file(
             detail=f"Invalid file type. Valid types: {valid_types}"
         )
     
-    # Build file path
-    file_path = Path(settings.upload_dir) / file_type / filename
+    # Build file path - handle nested paths like "branding/logo"
+    # Split file_type by "/" and join with Path
+    path_parts = file_type.split("/")
+    file_path = Path(settings.upload_dir)
+    for part in path_parts:
+        file_path = file_path / part
+    file_path = file_path / filename
     
     # Check if file exists
     if not file_path.exists():
