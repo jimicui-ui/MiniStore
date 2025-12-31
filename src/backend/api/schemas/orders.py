@@ -1,7 +1,7 @@
 """
 Order schemas for request/response validation.
 """
-from pydantic import BaseModel, Field, EmailStr, validator, ConfigDict
+from pydantic import BaseModel, Field, EmailStr, field_validator, ConfigDict
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List
@@ -35,7 +35,8 @@ class OrderCreate(BaseModel):
     notes: Optional[str] = None
     ignore_store_hours: bool = False
     
-    @validator('items')
+    @field_validator('items')
+    @classmethod
     def validate_items(cls, v):
         if not v:
             raise ValueError('Order must have at least one item')

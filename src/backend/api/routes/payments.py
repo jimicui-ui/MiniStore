@@ -115,7 +115,7 @@ async def update_payment(
         # Return 422 for validation errors (e.g., invalid status value)
         error_details = e.errors()
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=error_details
         )
     

@@ -121,7 +121,7 @@ def test_validate_discount_not_started(discount_service, mock_db):
         id=1,
         store_id=1,
         is_active=True,
-        start_at=datetime.utcnow() + timedelta(days=1),
+        start_at=datetime.now(timezone.utc) + timedelta(days=1),
         end_at=None
     )
     

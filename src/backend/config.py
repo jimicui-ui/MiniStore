@@ -5,7 +5,7 @@ Loads configuration from environment variables with sensible defaults.
 import os
 from typing import List
 from pydantic_settings import BaseSettings
-from pydantic import Field
+from pydantic import Field, ConfigDict
 
 
 class Settings(BaseSettings):
@@ -65,11 +65,12 @@ class Settings(BaseSettings):
         """Check if running in production environment."""
         return self.environment.lower() == "production"
     
-    class Config:
+    model_config = ConfigDict(
         # Ensure .env file is loaded from the same directory as config.py
-        env_file = os.path.join(os.path.dirname(__file__), ".env")
-        env_file_encoding = "utf-8"
-        case_sensitive = False
+        env_file=os.path.join(os.path.dirname(__file__), ".env"),
+        env_file_encoding="utf-8",
+        case_sensitive=False
+    )
 
 
 # Global settings instance

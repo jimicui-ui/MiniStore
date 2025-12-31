@@ -83,7 +83,7 @@ def setup_error_handlers(app):
     @app.exception_handler(BusinessRuleError)
     async def business_rule_error_handler(request: Request, exc: BusinessRuleError):
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={
                 "error": {
                     "code": "BUSINESS_RULE_ERROR",

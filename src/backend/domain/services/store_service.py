@@ -3,7 +3,7 @@ Store service for store management and validation.
 """
 from datetime import datetime, time, timezone
 from typing import Optional, List
-from pytz import timezone as tz
+from pytz import timezone as pytz_timezone
 from sqlalchemy.orm import Session
 
 from domain.models.store import Store, StoreHours
@@ -106,7 +106,7 @@ class StoreService:
             return False
         
         # Get current time in store timezone
-        store_tz = tz(store.timezone)
+        store_tz = pytz_timezone(store.timezone)
         now = datetime.now(store_tz)
         day_of_week = now.weekday()  # 0=Monday, 6=Sunday
         
