@@ -1,7 +1,7 @@
 """
 Table and QR code schemas for request/response validation.
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -25,6 +25,8 @@ class TableUpdate(BaseModel):
 
 class TableResponse(BaseModel):
     """Table response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     name_or_number: str
@@ -33,9 +35,6 @@ class TableResponse(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class QRCodeResolveResponse(BaseModel):

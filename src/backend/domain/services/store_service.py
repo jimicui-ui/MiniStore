@@ -1,7 +1,7 @@
 """
 Store service for store management and validation.
 """
-from datetime import datetime, time
+from datetime import datetime, time, timezone
 from typing import Optional, List
 from pytz import timezone as tz
 from sqlalchemy.orm import Session
@@ -57,7 +57,7 @@ class StoreService:
         if email is not None:
             store.email = email
         
-        store.updated_at = datetime.utcnow()
+        store.updated_at = datetime.now(timezone.utc)
         self.db.commit()
         self.db.refresh(store)
         return store

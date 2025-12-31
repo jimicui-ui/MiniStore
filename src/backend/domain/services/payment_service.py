@@ -1,7 +1,7 @@
 """
 Payment service for payment processing, refunds, and voids.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 from sqlalchemy.orm import Session
@@ -52,7 +52,7 @@ class PaymentService:
             amount=amount,
             currency=currency,
             reference=reference,
-            paid_at=datetime.utcnow()
+            paid_at=datetime.now(timezone.utc)
         )
         self.db.add(payment)
         
@@ -130,7 +130,7 @@ class PaymentService:
         
         payment.refund_reason = reason
         payment.refunded_by_user_id = user_id
-        payment.refunded_at = datetime.utcnow()
+        payment.refunded_at = datetime.now(timezone.utc)
         
         # Log to audit trail
         from utils.audit import log_audit_event
@@ -167,7 +167,7 @@ class PaymentService:
         payment.status = "voided"
         payment.refund_reason = reason
         payment.refunded_by_user_id = user_id
-        payment.refunded_at = datetime.utcnow()
+        payment.refunded_at = datetime.now(timezone.utc)
         
         # Log to audit trail
         from utils.audit import log_audit_event

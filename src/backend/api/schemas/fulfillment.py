@@ -1,13 +1,15 @@
 """
 Fulfillment schemas for request/response validation.
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
 
 
 class FulfillmentTaskResponse(BaseModel):
     """Fulfillment task response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     order_id: int
@@ -18,7 +20,4 @@ class FulfillmentTaskResponse(BaseModel):
     completed_at: Optional[datetime]
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 

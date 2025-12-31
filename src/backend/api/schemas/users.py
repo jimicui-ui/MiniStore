@@ -1,7 +1,7 @@
 """
 User and role schemas for request/response validation.
 """
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from datetime import datetime
 from typing import Optional, List
 
@@ -24,17 +24,18 @@ class UserUpdate(BaseModel):
 
 class RoleResponse(BaseModel):
     """Role response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     name: str
     created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class UserResponse(BaseModel):
     """User response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     email: str
@@ -43,14 +44,11 @@ class UserResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     roles: List[RoleResponse] = []
-    
-    class Config:
-        from_attributes = True
 
 
 class UserRoleAssign(BaseModel):
     """User role assignment schema."""
-    role_ids: List[int] = Field(..., min_items=1)
+    role_ids: List[int] = Field(..., min_length=1)
 
 
 class RoleCreate(BaseModel):

@@ -2,7 +2,7 @@
 Order service for order management and business logic.
 Implements all order-related business rules from DEVELOPMENT.md
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional, List
 import random
@@ -370,7 +370,7 @@ class OrderService:
         order_item.status = status
         
         # Update timestamps
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         if status == "start_making" and not order_item.started_at:
             order_item.started_at = now
         elif status == "item_done" and not order_item.completed_at:

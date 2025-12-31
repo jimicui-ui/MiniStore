@@ -1,7 +1,7 @@
 """
 Product schemas for request/response validation.
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List
@@ -31,6 +31,8 @@ class ProductUpdate(BaseModel):
 
 class ProductResponse(BaseModel):
     """Product response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     category_id: Optional[int]
@@ -42,13 +44,12 @@ class ProductResponse(BaseModel):
     image_url: str
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class ProductOptionResponse(BaseModel):
     """Product option response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     name: str
     selection_type: str
@@ -56,7 +57,4 @@ class ProductOptionResponse(BaseModel):
     min_select: int
     max_select: Optional[int]
     sort_order: int
-    
-    class Config:
-        from_attributes = True
 

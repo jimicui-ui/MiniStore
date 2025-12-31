@@ -10,7 +10,7 @@ def validate_email_address(email: str) -> str:
     """Validate email address format."""
     try:
         validated = validate_email(email)
-        return validated.email
+        return validated.normalized
     except EmailNotValidError as e:
         raise ValidationError(f"Invalid email address: {str(e)}")
 

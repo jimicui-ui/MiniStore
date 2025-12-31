@@ -1,7 +1,7 @@
 """
 Order schemas for request/response validation.
 """
-from pydantic import BaseModel, Field, EmailStr, validator
+from pydantic import BaseModel, Field, EmailStr, validator, ConfigDict
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List
@@ -26,7 +26,7 @@ class OrderCreate(BaseModel):
     """Order create schema."""
     store_id: int
     order_type: str = Field(..., pattern="^(dine-in|takeaway|walk-in|pickup)$")
-    items: List[OrderItemCreate] = Field(..., min_items=1)
+    items: List[OrderItemCreate] = Field(..., min_length=1)
     table_id: Optional[int] = None
     customer_name: Optional[str] = None
     customer_phone: Optional[str] = None
@@ -44,18 +44,19 @@ class OrderCreate(BaseModel):
 
 class OrderItemOptionResponse(BaseModel):
     """Order item option response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     option_name_snapshot: str
     value_name_snapshot: str
     price_delta: Decimal
     quantity: Optional[int]
-    
-    class Config:
-        from_attributes = True
 
 
 class OrderItemResponse(BaseModel):
     """Order item response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     product_id: int
     product_name_snapshot: str
@@ -72,13 +73,12 @@ class OrderItemResponse(BaseModel):
     completed_at: Optional[datetime]
     ready_at: Optional[datetime]
     options: List[OrderItemOptionResponse] = []
-    
-    class Config:
-        from_attributes = True
 
 
 class OrderResponse(BaseModel):
     """Order response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     order_number: str
@@ -98,9 +98,6 @@ class OrderResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     items: List[OrderItemResponse] = []
-    
-    class Config:
-        from_attributes = True
 
 
 class OrderUpdate(BaseModel):
@@ -113,6 +110,8 @@ class OrderUpdate(BaseModel):
 
 class OrderListResponse(BaseModel):
     """Order list response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     order_number: str
@@ -123,9 +122,6 @@ class OrderListResponse(BaseModel):
     customer_email: Optional[str]
     total_amount: Decimal
     created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class OrderItemStatusUpdate(BaseModel):

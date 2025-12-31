@@ -1,7 +1,7 @@
 """
 Discount schemas for request/response validation.
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional, List
@@ -37,6 +37,8 @@ class DiscountUpdate(BaseModel):
 
 class DiscountResponse(BaseModel):
     """Discount response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     name: str
@@ -47,7 +49,4 @@ class DiscountResponse(BaseModel):
     end_at: Optional[datetime]
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 

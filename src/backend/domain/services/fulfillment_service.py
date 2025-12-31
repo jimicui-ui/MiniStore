@@ -1,7 +1,7 @@
 """
 Fulfillment service for order fulfillment workflow.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, List
 from sqlalchemy.orm import Session
 
@@ -41,7 +41,7 @@ class FulfillmentService:
             self.db.add(task)
         
         task.assigned_to_user_id = user_id
-        task.started_at = datetime.utcnow()
+        task.started_at = datetime.now(timezone.utc)
         order.status = "Preparing"
         
         self.db.commit()

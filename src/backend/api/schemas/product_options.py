@@ -1,7 +1,7 @@
 """
 Product option schemas for request/response validation.
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from decimal import Decimal
 from datetime import datetime
 from typing import Optional
@@ -31,6 +31,8 @@ class ProductOptionUpdate(BaseModel):
 
 class ProductOptionResponse(BaseModel):
     """Product option response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     product_id: int
@@ -42,9 +44,6 @@ class ProductOptionResponse(BaseModel):
     sort_order: int
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class ProductOptionValueCreate(BaseModel):
@@ -67,6 +66,8 @@ class ProductOptionValueUpdate(BaseModel):
 
 class ProductOptionValueResponse(BaseModel):
     """Product option value response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     option_id: int
@@ -76,7 +77,4 @@ class ProductOptionValueResponse(BaseModel):
     sort_order: int
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 

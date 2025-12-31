@@ -1,7 +1,7 @@
 """
 Store schemas for request/response validation.
 """
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from datetime import datetime, time
 from decimal import Decimal
 from typing import Optional, List
@@ -9,6 +9,8 @@ from typing import Optional, List
 
 class StoreResponse(BaseModel):
     """Store response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     name: str
     timezone: str
@@ -31,9 +33,6 @@ class StoreResponse(BaseModel):
     theme_font_size: Optional[str]
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class StoreUpdate(BaseModel):
@@ -58,6 +57,8 @@ class StoreHoursUpdate(BaseModel):
 
 class StoreHoursResponse(BaseModel):
     """Store hours response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     day_of_week: int
@@ -66,9 +67,6 @@ class StoreHoursResponse(BaseModel):
     is_closed: bool
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class StoreHoursBulkUpdate(BaseModel):

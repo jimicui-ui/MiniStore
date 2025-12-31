@@ -1,7 +1,7 @@
 """
 Category schemas for request/response validation.
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -23,6 +23,8 @@ class CategoryUpdate(BaseModel):
 
 class CategoryResponse(BaseModel):
     """Category response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     name: str
@@ -30,7 +32,4 @@ class CategoryResponse(BaseModel):
     is_active: bool
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 

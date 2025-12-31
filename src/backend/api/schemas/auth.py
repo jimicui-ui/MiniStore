@@ -1,7 +1,7 @@
 """
 Authentication schemas.
 """
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 import re
 
 
@@ -41,13 +41,12 @@ class RefreshTokenResponse(BaseModel):
 
 class UserInfo(BaseModel):
     """User information schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     email: str
     display_name: str
     roles: list[str]
-    
-    class Config:
-        from_attributes = True
 
 
 class LoginResponse(BaseModel):

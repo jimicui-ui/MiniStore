@@ -1,7 +1,7 @@
 """
 Payment schemas for request/response validation.
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
@@ -35,6 +35,8 @@ class VoidRequest(BaseModel):
 
 class PaymentResponse(BaseModel):
     """Payment response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     order_id: int
@@ -49,6 +51,3 @@ class PaymentResponse(BaseModel):
     refunded_at: Optional[datetime]
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True

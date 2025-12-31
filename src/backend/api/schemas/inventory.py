@@ -1,22 +1,21 @@
 """
 Inventory schemas for request/response validation.
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 from typing import Optional
 
 
 class InventoryItemResponse(BaseModel):
     """Inventory item response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     product_id: int
     on_hand_qty: int
     reserved_qty: int
     reorder_level: Optional[int]
-    
-    class Config:
-        from_attributes = True
 
 
 class InventoryItemUpdate(BaseModel):
@@ -33,6 +32,8 @@ class InventoryAdjustmentRequest(BaseModel):
 
 class InventoryMovementResponse(BaseModel):
     """Inventory movement response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     product_id: int
@@ -42,7 +43,4 @@ class InventoryMovementResponse(BaseModel):
     order_id: Optional[int]
     created_at: datetime
     created_by_user_id: Optional[int]
-    
-    class Config:
-        from_attributes = True
 

@@ -4,7 +4,7 @@ Unit tests for discount service.
 import pytest
 from unittest.mock import Mock, MagicMock
 from decimal import Decimal
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from domain.services.discount_service import DiscountService
 from domain.exceptions import NotFoundError, ValidationError
 
@@ -72,7 +72,7 @@ def test_validate_discount_expired(discount_service, mock_db):
         store_id=1,
         is_active=True,
         start_at=None,
-        end_at=datetime.utcnow() - timedelta(days=1)
+        end_at=datetime.now(timezone.utc) - timedelta(days=1)
     )
     
     mock_query = MagicMock()

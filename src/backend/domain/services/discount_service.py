@@ -1,7 +1,7 @@
 """
 Discount service for discount management and validation.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional, List
 from sqlalchemy.orm import Session
@@ -150,7 +150,7 @@ class DiscountService:
             raise ValidationError("Discount is not active")
         
         # Check date range
-        now = datetime.utcnow()
+        now = datetime.now(timezone.utc)
         if discount.start_at and now < discount.start_at:
             raise ValidationError("Discount has not started yet")
         if discount.end_at and now > discount.end_at:

@@ -1,7 +1,7 @@
 """
 UI label translation schemas.
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -15,6 +15,8 @@ class UILabelCreate(BaseModel):
 
 class UILabelResponse(BaseModel):
     """UI label response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     store_id: int
     label_key: str
@@ -22,7 +24,4 @@ class UILabelResponse(BaseModel):
     label_value: str
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 

@@ -1,7 +1,7 @@
 """
 Translation schemas for request/response validation.
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from typing import Optional
 
@@ -15,6 +15,8 @@ class ProductTranslationCreate(BaseModel):
 
 class ProductTranslationResponse(BaseModel):
     """Product translation response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     product_id: int
     language_code: str
@@ -22,9 +24,6 @@ class ProductTranslationResponse(BaseModel):
     description: Optional[str]
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class CategoryTranslationCreate(BaseModel):
@@ -35,15 +34,14 @@ class CategoryTranslationCreate(BaseModel):
 
 class CategoryTranslationResponse(BaseModel):
     """Category translation response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     category_id: int
     language_code: str
     name: str
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class ProductOptionTranslationCreate(BaseModel):
@@ -54,15 +52,14 @@ class ProductOptionTranslationCreate(BaseModel):
 
 class ProductOptionTranslationResponse(BaseModel):
     """Product option translation response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     option_id: int
     language_code: str
     name: str
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class ProductOptionValueTranslationCreate(BaseModel):
@@ -73,15 +70,14 @@ class ProductOptionValueTranslationCreate(BaseModel):
 
 class ProductOptionValueTranslationResponse(BaseModel):
     """Product option value translation response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     value_id: int
     language_code: str
     name: str
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class DiscountTranslationCreate(BaseModel):
@@ -92,15 +88,14 @@ class DiscountTranslationCreate(BaseModel):
 
 class DiscountTranslationResponse(BaseModel):
     """Discount translation response schema."""
+    model_config = ConfigDict(from_attributes=True)
+    
     id: int
     discount_id: int
     language_code: str
     name: str
     created_at: datetime
     updated_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class StoreLanguagesUpdate(BaseModel):

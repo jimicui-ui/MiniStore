@@ -125,7 +125,7 @@ async def mark_task_ready(
     from domain.models.fulfillment import FulfillmentTask
     from domain.models.order import OrderItem
     from domain.exceptions import NotFoundError
-    from datetime import datetime
+    from datetime import datetime, timezone
     
     task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
     if not task:
@@ -136,7 +136,7 @@ async def mark_task_ready(
     for item in order.items:
         if item.status != "ready_for_pickup":
             item.status = "ready_for_pickup"
-            item.ready_at = datetime.utcnow()
+            item.ready_at = datetime.now(timezone.utc)
     
     # Auto-update order status
     from domain.services.order_service import OrderService
@@ -144,7 +144,7 @@ async def mark_task_ready(
     service._auto_update_order_status(order)
     
     task.status = "ready"
-    task.ready_at = datetime.utcnow()
+    task.ready_at = datetime.now(timezone.utc)
     
     db.commit()
     db.refresh(task)
@@ -160,14 +160,14 @@ async def complete_fulfillment_task(
     """Mark order as completed."""
     from domain.models.fulfillment import FulfillmentTask
     from domain.exceptions import NotFoundError
-    from datetime import datetime
+    from datetime import datetime, timezone
     
     task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
     if not task:
         raise NotFoundError("FulfillmentTask", task_id)
     
     task.status = "completed"
-    task.completed_at = datetime.utcnow()
+    task.completed_at = datetime.now(timezone.utc)
     
     # Update order status to Completed if paid
     if task.order.status == "Paid":

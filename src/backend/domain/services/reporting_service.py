@@ -1,7 +1,7 @@
 """
 Reporting service for generating business reports.
 """
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
 from sqlalchemy.orm import Session
@@ -78,7 +78,7 @@ class ReportingService:
     ) -> Dict[str, Any]:
         """Get daily order report."""
         if not date:
-            date = datetime.utcnow().date()
+            date = datetime.now(timezone.utc).date()
         
         if isinstance(date, datetime):
             date = date.date()
