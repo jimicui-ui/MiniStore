@@ -37,4 +37,3 @@ mypy==1.7.1
 # Rate Limiting
 slowapi==0.1.9
 
-
