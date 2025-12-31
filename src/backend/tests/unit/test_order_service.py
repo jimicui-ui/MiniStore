@@ -90,9 +90,8 @@ def test_calculate_tax_with_discount(order_service):
 def test_calculate_tax_rounding(order_service):
     """Test tax calculation with rounding."""
     tax = order_service._calculate_tax(Decimal("99.99"), Decimal("0.00"), Decimal("0.0825"))
-    # 99.99 * 0.0825 = 8.249175, should round properly
-    assert tax > Decimal("8.24")
-    assert tax < Decimal("8.25")
+    # 99.99 * 0.0825 = 8.249175, should round to 8.25
+    assert tax == Decimal("8.25")
 
 
 def test_determine_order_source_admin(order_service):
@@ -739,7 +738,7 @@ def test_validate_and_get_products_empty_list(db_session, test_store):
 def test_validate_and_get_products_inactive(db_session, test_store):
     """Test validating inactive product fails."""
     from domain.services.order_service import OrderService
-    from domain.exceptions import ValidationError
+    from domain.exceptions import NotFoundError
     from domain.models.product import Product
     
     product = Product(
@@ -755,7 +754,7 @@ def test_validate_and_get_products_inactive(db_session, test_store):
     
     service = OrderService(db_session)
     
-    with pytest.raises(ValidationError):
+    with pytest.raises(NotFoundError):
         service._validate_and_get_products(
             items=[{"product_id": product.id, "quantity": 1}],
             store_id=test_store.id

@@ -147,7 +147,7 @@ class DiscountService:
         
         # Check active status
         if not discount.is_active:
-            raise ValidationError("Discount is not active")
+            raise ValidationError("Discount is inactive")
         
         # Check date range
         now = datetime.now(timezone.utc)

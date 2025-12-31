@@ -545,8 +545,11 @@ class OrderService:
                 price_delta = product_options[option_id]["values"][value_id]["price_delta"]
                 options_total_delta += price_delta * opt_qty
         
+        # Calculate final unit price with options
+        final_unit_price = unit_price + options_total_delta
+        
         # Calculate line subtotal
-        line_subtotal = (unit_price + options_total_delta) * quantity
+        line_subtotal = final_unit_price * quantity
         
         # Line tax will be calculated proportionally after order totals
         # For now, set to 0, will be updated in _recalculate_order_totals
@@ -556,6 +559,7 @@ class OrderService:
         line_total = line_subtotal + line_tax
         
         return {
+            "unit_price": final_unit_price,
             "line_subtotal": line_subtotal,
             "line_tax": line_tax,
             "line_total": line_total
@@ -644,7 +648,9 @@ class OrderService:
     
     def _determine_order_source(self, user: Optional[User]) -> str:
         """Determine order source based on user role."""
-        if user and hasattr(user, 'roles'):
+        if user is None:
+            return "customer"
+        if hasattr(user, 'roles') and user.roles:
             for role in user.roles:
                 if role.name == "Customer":
                     return "customer"

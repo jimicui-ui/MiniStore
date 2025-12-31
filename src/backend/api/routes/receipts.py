@@ -40,7 +40,14 @@ async def get_receipt_pdf(
     service = OrderService(db)
     order = service.get_order(order_id)
     
-    printer_width = order.store.receipt_printer_width if format == "thermal" else None
-    pdf_bytes = generate_receipt_pdf(order, language, format, printer_width)
+    # Eagerly load store relationship to avoid lazy loading issues
+    from sqlalchemy.orm import joinedload
+    from domain.models.order import Order
+    order_with_store = db.query(Order).options(joinedload(Order.store)).filter(Order.id == order_id).first()
+    if not order_with_store:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    
+    printer_width = order_with_store.store.receipt_printer_width if format == "thermal" else None
+    pdf_bytes = generate_receipt_pdf(order_with_store, language, format, printer_width)
     return Response(content=pdf_bytes, media_type="application/pdf")
 

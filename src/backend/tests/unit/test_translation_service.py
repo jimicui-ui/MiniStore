@@ -177,6 +177,7 @@ def test_get_product_option_translations(db_session, test_store):
     db_session.refresh(option)
     
     translation = ProductOptionTranslation(
+        store_id=test_store.id,
         option_id=option.id,
         language_code="fr",
         name="Taille"
@@ -266,6 +267,7 @@ def test_get_product_option_value_translations(db_session, test_store):
     db_session.refresh(value)
     
     translation = ProductOptionValueTranslation(
+        store_id=test_store.id,
         value_id=value.id,
         language_code="fr",
         name="Grand"
