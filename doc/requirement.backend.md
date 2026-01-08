@@ -280,8 +280,7 @@ Based on project requirements (API-first, dual database support, comprehensive t
 - **passlib**: Password hashing (bcrypt)
 - **httpx**: For API testing (async HTTP client)
 - **python-multipart**: For file uploads (if needed for logo/theme)
-- **weasyprint** or **reportlab**: For PDF receipt generation (weasyprint recommended for HTML-to-PDF conversion)
-- **Jinja2**: For HTML receipt templates (comes with FastAPI, but may need explicit dependency)
+- **Jinja2**: For HTML receipt templates (optional, for HTML format wrapping of plain text receipts)
 
 #### Alternative Consideration: **Django REST Framework**
 If team has strong Django experience, **Django REST Framework (DRF)** is a viable alternative:
@@ -344,7 +343,7 @@ src/backend/
 - Maintain auditability for critical actions.
 - Provide basic reporting endpoints (order summaries; details TBD).
 - **Order number generation**: Generate unique, human-readable order numbers using format `ORD-yyyy-MM-dd-HH-mm-ss-XX` (timestamp + 2-digit random number).
-- **Receipt generation**: Generate receipts for orders in HTML (for display) and PDF (for printing), including order details, tax breakdown, and payment information.
+- **Receipt generation**: Generate receipts for orders in plain text format (for receipt printers) and HTML (for web display), including order details, tax breakdown, and payment information.
 - **Store hours validation**: Validate that orders can only be placed during configured operating hours (configurable enforcement).
 - **Product image management**: Handle image uploads, storage, and serving for products.
 - **Multi-language management**: Store and serve translations for products, categories, modifiers, discounts, and UI labels. Support language switching in all portals.
@@ -823,7 +822,7 @@ Multi-language support allows stores to serve customers in different languages. 
 - `DELETE /api/v1/stores/{store_id}/ui-labels/{label_key}/{language_code}` - Delete UI label translation (Admin)
 
 ### 8.2) Receipt Generation (Standard)
-Receipt generation is a Standard feature required for all orders. Receipts must be generated in multiple formats to support different use cases.
+Receipt generation is a Standard feature required for all orders. Receipts are generated in plain text format optimized for thermal receipt printers.
 
 #### Receipt Requirements:
 1. **Content**: Receipts must include:
@@ -836,10 +835,13 @@ Receipt generation is a Standard feature required for all orders. Receipts must 
    - Table number (if dine-in order)
 
 2. **Formats**:
-   - **HTML**: For display in web browsers (customer portal, cashier portal)
-   - **PDF (Standard)**: For printing on standard 8.5" x 11" paper (for regular printers)
-   - **PDF (Receipt Printer)**: For printing on thermal receipt printers (2", 3", or 4" width)
-   - **Raw Text/ESC-POS**: Optional format for direct thermal printer communication (future consideration)
+   - **Plain Text (Primary)**: For printing on thermal receipt printers (2", 3", or 4" width)
+     - Optimized for receipt printer widths: 58mm (48 chars), 80mm (64 chars), or 112mm (80 chars)
+     - Formatted with proper alignment, separators, and line wrapping
+     - Content automatically wraps and truncates to fit printer width
+   - **HTML (Secondary)**: For display in web browsers (customer portal, cashier portal)
+     - Wraps plain text receipt in HTML `<pre>` tag for web display
+     - Preserves text formatting and alignment
 
 3. **Access**: Receipts should be accessible by:
    - Customers (for their own orders)
@@ -847,26 +849,26 @@ Receipt generation is a Standard feature required for all orders. Receipts must 
    - Admins (for all orders)
 
 4. **Implementation**:
-   - Use template engine (Jinja2) for HTML receipts
-   - Use PDF library (weasyprint or reportlab) for PDF generation
+   - Generate plain text receipts formatted for receipt printer widths
+   - Use simple text formatting (centering, left/right alignment, separators)
    - Receipts should be generated on-demand (not pre-generated and stored)
-   - Support basic styling/branding (store logo, colors)
    - Support multi-language receipts via optional `language` parameter
    - **Receipt Printer Support**: 
-     - Support different receipt widths: 2" (58mm), 3" (80mm), or 4" (112mm)
-     - Receipt printer format should be optimized for narrow width (condensed layout, smaller fonts, minimal margins)
-     - Store can configure receipt printer width in store settings (default: 3" / 80mm)
-     - Receipt printer PDF should use appropriate page size (e.g., 80mm x variable length for 3" width)
-     - Content should be formatted to fit within receipt width (text wrapping, truncated long product names if needed)
+     - Support different receipt widths: 2" (58mm = 48 chars), 3" (80mm = 64 chars), or 4" (112mm = 80 chars)
+     - Receipt format optimized for narrow width (condensed layout, proper text wrapping)
+     - Store can configure receipt printer width in store settings (default: 3" / 80mm / 64 chars)
+     - Content automatically formatted to fit within receipt width (text wrapping, truncated long product names if needed)
+     - Text alignment: Store name centered, items left-aligned, prices right-aligned, totals formatted
 
 5. **API Endpoints**:
-   - `GET /api/v1/orders/{order_id}/receipt?language={lang}` - Returns HTML receipt (optional `language` parameter: en, fr, zh)
-   - `GET /api/v1/orders/{order_id}/receipt.pdf?language={lang}&format=standard` - Returns standard PDF receipt (8.5" x 11" format, optional `language` parameter: en, fr, zh)
-   - `GET /api/v1/orders/{order_id}/receipt.pdf?language={lang}&format=thermal` - Returns thermal receipt printer PDF (narrow width, optional `language` parameter: en, fr, zh)
+   - `GET /api/v1/orders/{order_id}/receipt?format=text&printer_width={width}&language={lang}` - Returns plain text receipt (default format)
+     - `format`: `text` (default) or `html`
+     - `printer_width`: Optional printer width in mm (58, 80, or 112). If not specified, uses store's `receipt_printer_width` setting (default: 80mm)
+     - `language`: Optional language parameter (en, fr, zh)
+   - `GET /api/v1/orders/{order_id}/receipt?format=html&language={lang}` - Returns HTML receipt for web display
    - If `language` parameter is provided, receipt content (product names, labels, messages) is generated in that language (if translations available, otherwise falls back to default language).
    - If `language` parameter is omitted, receipt is generated in store's default language.
-   - If `format=thermal` is specified, receipt width is determined by store's receipt printer width setting (from `stores.receipt_printer_width` field).
-   - Default format: `format=standard` (if not specified, returns standard PDF).
+   - Default format: `format=text` (plain text for receipt printer).
 
 6. **Future Enhancements (Pro)**:
    - Customizable receipt templates
@@ -950,7 +952,7 @@ Backend must expose versioned REST APIs to support portals. Endpoint shape is TB
   - update order items (add/remove items) - only allowed when order status is New, Preparing, or Pending for Bill
   - update item-level status (Inventory: start_making, item_done, ready_for_pickup)
 - **Fulfillment**: prep queue, assign tasks, mark ready/completed
-- **Receipts**: generate receipts for orders (HTML for display, PDF for printing) with optional language parameter for multi-language support
+- **Receipts**: generate receipts for orders (plain text for receipt printers, HTML for web display) with optional language parameter for multi-language support
 - **Refunds/Voids**: process refunds (full/partial) and void payments with reason tracking
 - **Reports**: order summaries and basic exports (detail TBD)
 

@@ -40,7 +40,7 @@ async def resolve_qr_code(
     return result
 
 
-@router.post("/validate-table", response_model=QRCodeResolveResponse, status_code=status.HTTP_200_OK)
+@router.post("/validate-table", status_code=status.HTTP_200_OK)
 async def validate_table(
     request: TableValidateRequest,
     db: Session = Depends(get_db)
@@ -60,7 +60,7 @@ async def validate_table(
             detail="Table not found or inactive"
         )
     
-    return QRCodeResolveResponse(
+    response = QRCodeResolveResponse(
         store_id=request.store_id,
         table_id=table.id,
         table={
@@ -69,6 +69,7 @@ async def validate_table(
             "area": table.area
         }
     )
+    return {"data": response.model_dump()}
 
 
 @router.post("/validate-email", status_code=status.HTTP_200_OK)

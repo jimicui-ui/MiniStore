@@ -31,7 +31,7 @@ Focus: store configuration and management.
 - **Store hours**: configure operating hours (days of week, open/close times). System should validate that orders can only be placed during operating hours (configurable enforcement).
 - **Branding**: customize store **icon** (favicon), **logo**, **background picture**, and **theme** (colors, fonts) for customer-facing portals.
 - **Reporting**: run **order reports** (basic filters/exports TBD).
-- **Receipt generation**: generate and view receipts for orders (HTML for display, PDF for printing).
+- **Receipt generation**: generate and view receipts for orders (plain text for receipt printers, HTML for web display).
 
 #### 4.2 Customer Order Portal (Future / To Be Done)
 **Status**: Deferred to future phase. Focus for Phase 1 is on Admin, Cashier, and Inventory portals.
@@ -55,7 +55,7 @@ Focus: in-store cashier flow (like a supermarket cashier).
 - Search/select products and build an order.
 - **Multi-language support**: cashiers can switch language (English, French, Chinese). Product names, categories, and UI labels displayed in selected language (translated content from backend API).
 - Submit order to backend for fulfillment.
-- Process payments and generate receipts for customers (HTML display and PDF printing).
+- Process payments and generate receipts for customers (plain text for receipt printers, HTML for web display).
 - **Refunds and voids**: process refunds and void payments for orders. **Permissions**: Only Admin and Cashier roles can process refunds/voids. **Workflow**: Refunds can be full or partial, must record reason, and update order/payment status accordingly.
 
 #### 4.4 Inventory / Process Portal (Standard)
@@ -133,7 +133,7 @@ To fully support typical small businesses (especially restaurants/coffee shops),
   - **[Standard]** Simple modifiers/options (e.g., size, milk type) and item notes, **product images** (upload and display for customer ordering)
   - **[Pro/Future]** Advanced customization (complex rules, bundles, upsells)
 - **Payments (practical minimum vs full processing)**
-  - **[Standard]** Record payment status (paid/unpaid), tender type (cash/card), **receipt generation** (HTML/PDF), **refunds and voids** (full/partial refunds with reason tracking)
+  - **[Standard]** Record payment status (paid/unpaid), tender type (cash/card), **receipt generation** (plain text/HTML), **refunds and voids** (full/partial refunds with reason tracking)
   - **[Pro/Future]** Payment processing integrations, online payments, refunds/chargebacks automation
 - **Taxes & fees**
   - **[Standard]** Configurable tax rate(s) and correct tax/discount calculation

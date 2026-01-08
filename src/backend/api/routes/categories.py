@@ -11,13 +11,14 @@ from api.schemas.categories import (
     CategoryUpdate,
     CategoryResponse
 )
+from api.schemas.common import SuccessResponse, PaginatedResponse, PaginationMeta
 from domain.services.category_service import CategoryService
 from domain.models.user import User
 
 router = APIRouter(prefix="/categories", tags=["categories"])
 
 
-@router.get("/", response_model=List[CategoryResponse], status_code=status.HTTP_200_OK)
+@router.get("/", response_model=SuccessResponse[List[CategoryResponse]], status_code=status.HTTP_200_OK)
 async def list_categories(
     store_id: int = Query(...),
     is_active: Optional[bool] = Query(None),
@@ -32,10 +33,13 @@ async def list_categories(
         is_active=is_active,
         language=language
     )
-    return categories
+    # Convert to response models
+    category_responses = [CategoryResponse.model_validate(c) for c in categories]
+    # Return wrapped in SuccessResponse
+    return SuccessResponse(data=category_responses)
 
 
-@router.get("/{category_id}", response_model=CategoryResponse, status_code=status.HTTP_200_OK)
+@router.get("/{category_id}", response_model=SuccessResponse[CategoryResponse], status_code=status.HTTP_200_OK)
 async def get_category(
     category_id: int,
     language: Optional[str] = Query(None),
@@ -45,10 +49,11 @@ async def get_category(
     """Get category details."""
     service = CategoryService(db)
     category = service.get_category(category_id, language)
-    return category
+    category_response = CategoryResponse.model_validate(category)
+    return SuccessResponse(data=category_response)
 
 
-@router.post("/", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=SuccessResponse[CategoryResponse], status_code=status.HTTP_201_CREATED)
 async def create_category(
     category_data: CategoryCreate,
     db: Session = Depends(get_db),
@@ -62,10 +67,11 @@ async def create_category(
         sort_order=category_data.sort_order,
         is_active=category_data.is_active
     )
-    return category
+    category_response = CategoryResponse.model_validate(category)
+    return SuccessResponse(data=category_response)
 
 
-@router.put("/{category_id}", response_model=CategoryResponse, status_code=status.HTTP_200_OK)
+@router.put("/{category_id}", response_model=SuccessResponse[CategoryResponse], status_code=status.HTTP_200_OK)
 async def update_category(
     category_id: int,
     category_update: CategoryUpdate,
@@ -80,7 +86,8 @@ async def update_category(
         sort_order=category_update.sort_order,
         is_active=category_update.is_active
     )
-    return category
+    category_response = CategoryResponse.model_validate(category)
+    return SuccessResponse(data=category_response)
 
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)

@@ -18,7 +18,7 @@ from domain.models.user import User
 router = APIRouter(prefix="/payments", tags=["payments"])
 
 
-@router.post("/", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 async def create_payment(
     payment_data: PaymentCreate,
     db: Session = Depends(get_db),
@@ -33,41 +33,11 @@ async def create_payment(
         currency=payment_data.currency,
         reference=payment_data.reference
     )
-    return payment
+    payment_response = PaymentResponse.model_validate(payment)
+    return {"data": payment_response}
 
 
-@router.post("/orders/{order_id}/payments", response_model=PaymentResponse, status_code=status.HTTP_201_CREATED)
-async def create_order_payment(
-    order_id: int,
-    payment_data: PaymentCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_cashier_or_admin)
-):
-    """Record payment for an order."""
-    service = PaymentService(db)
-    payment = service.create_payment(
-        order_id=order_id,
-        method=payment_data.method,
-        amount=payment_data.amount,
-        currency=payment_data.currency,
-        reference=payment_data.reference
-    )
-    return payment
-
-
-@router.get("/orders/{order_id}/payments", response_model=List[PaymentResponse], status_code=status.HTTP_200_OK)
-async def get_order_payments(
-    order_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Get payment history for order."""
-    service = PaymentService(db)
-    payments = service.list_payments(order_id=order_id)
-    return payments
-
-
-@router.get("/", response_model=List[PaymentResponse], status_code=status.HTTP_200_OK)
+@router.get("/", status_code=status.HTTP_200_OK)
 async def list_payments(
     order_id: Optional[int] = Query(None),
     store_id: Optional[int] = Query(None),
@@ -82,10 +52,11 @@ async def list_payments(
         store_id=store_id,
         status=status
     )
-    return payments
+    payment_responses = [PaymentResponse.model_validate(p) for p in payments]
+    return {"data": payment_responses}
 
 
-@router.get("/{payment_id}", response_model=PaymentResponse, status_code=status.HTTP_200_OK)
+@router.get("/{payment_id}", status_code=status.HTTP_200_OK)
 async def get_payment(
     payment_id: int,
     db: Session = Depends(get_db),
@@ -94,10 +65,11 @@ async def get_payment(
     """Get payment details."""
     service = PaymentService(db)
     payment = service.get_payment(payment_id)
-    return payment
+    payment_response = PaymentResponse.model_validate(payment)
+    return {"data": payment_response}
 
 
-@router.put("/{payment_id}", response_model=PaymentResponse, status_code=status.HTTP_200_OK)
+@router.put("/{payment_id}", status_code=status.HTTP_200_OK)
 async def update_payment(
     payment_id: int,
     payment_update: dict,
@@ -113,7 +85,13 @@ async def update_payment(
         update_data = PaymentUpdate(**payment_update)
     except PydanticValidationError as e:
         # Return 422 for validation errors (e.g., invalid status value)
-        error_details = e.errors()
+        error_details = []
+        for error in e.errors():
+            error_details.append({
+                "loc": list(error.get("loc", [])),
+                "msg": str(error.get("msg", "")),
+                "type": str(error.get("type", ""))
+            })
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=error_details
@@ -133,10 +111,11 @@ async def update_payment(
     
     db.commit()
     db.refresh(payment)
-    return payment
+    payment_response = PaymentResponse.model_validate(payment)
+    return {"data": payment_response}
 
 
-@router.post("/{payment_id}/refund", response_model=PaymentResponse, status_code=status.HTTP_200_OK)
+@router.post("/{payment_id}/refund", status_code=status.HTTP_200_OK)
 async def refund_payment(
     payment_id: int,
     refund_data: RefundRequest,
@@ -151,10 +130,11 @@ async def refund_payment(
         reason=refund_data.reason,
         user_id=current_user.id
     )
-    return payment
+    payment_response = PaymentResponse.model_validate(payment)
+    return {"data": payment_response}
 
 
-@router.post("/{payment_id}/void", response_model=PaymentResponse, status_code=status.HTTP_200_OK)
+@router.post("/{payment_id}/void", status_code=status.HTTP_200_OK)
 async def void_payment(
     payment_id: int,
     void_data: VoidRequest,
@@ -168,5 +148,6 @@ async def void_payment(
         reason=void_data.reason,
         user_id=current_user.id
     )
-    return payment
+    payment_response = PaymentResponse.model_validate(payment)
+    return {"data": payment_response}
 

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from api.dependencies import get_db, get_current_user
 from domain.services.order_service import OrderService
-from utils.receipt_generator import generate_receipt_html, generate_receipt_pdf
+from utils.receipt_generator import generate_receipt_text, generate_receipt_html
 from domain.models.user import User
 
 router = APIRouter(prefix="/orders", tags=["receipts"])
@@ -17,37 +17,36 @@ router = APIRouter(prefix="/orders", tags=["receipts"])
 async def get_receipt(
     order_id: int,
     language: str = Query("en", pattern="^(en|fr|zh)$"),
+    format: str = Query("text", pattern="^(text|html)$"),
+    printer_width: int = Query(None, description="Printer width in mm (58, 80, or 112)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Generate receipt for order (HTML format for display)."""
-    service = OrderService(db)
-    order = service.get_order(order_id)
+    """
+    Generate receipt for order.
     
-    html_content = generate_receipt_html(order, language)
-    return Response(content=html_content, media_type="text/html")
-
-
-@router.get("/{order_id}/receipt.pdf", status_code=status.HTTP_200_OK)
-async def get_receipt_pdf(
-    order_id: int,
-    language: str = Query("en", pattern="^(en|fr|zh)$"),
-    format: str = Query("standard", pattern="^(standard|thermal)$"),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    """Generate receipt for order (PDF format)."""
+    - format=text: Plain text receipt for receipt printer (default)
+    - format=html: HTML format for web display
+    - printer_width: Receipt printer width in mm (58, 80, or 112). Used only with format=text.
+    """
     service = OrderService(db)
     order = service.get_order(order_id)
     
     # Eagerly load store relationship to avoid lazy loading issues
     from sqlalchemy.orm import joinedload
-    from domain.models.order import Order
-    order_with_store = db.query(Order).options(joinedload(Order.store)).filter(Order.id == order_id).first()
+    from domain.models.order import Order as OrderModel
+    order_with_store = db.query(OrderModel).options(joinedload(OrderModel.store)).filter(OrderModel.id == order_id).first()
     if not order_with_store:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     
-    printer_width = order_with_store.store.receipt_printer_width if format == "thermal" else None
-    pdf_bytes = generate_receipt_pdf(order_with_store, language, format, printer_width)
-    return Response(content=pdf_bytes, media_type="application/pdf")
+    if format == "html":
+        # HTML format for web display
+        html_content = generate_receipt_html(order_with_store, language)
+        return Response(content=html_content, media_type="text/html")
+    else:
+        # Plain text format for receipt printer
+        # Use store's receipt_printer_width if not specified
+        printer_width_mm = printer_width or (order_with_store.store.receipt_printer_width if order_with_store.store.receipt_printer_width else None)
+        text_content = generate_receipt_text(order_with_store, language, printer_width_mm)
+        return Response(content=text_content, media_type="text/plain; charset=utf-8")
 

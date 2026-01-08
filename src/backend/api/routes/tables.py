@@ -1,7 +1,7 @@
 """
 Table management API routes.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from typing import List
 
@@ -17,20 +17,21 @@ from domain.models.user import User
 router = APIRouter(tags=["tables"])
 
 
-@router.get("/stores/{store_id}/tables", response_model=List[TableResponse], status_code=status.HTTP_200_OK)
+@router.get("/stores/{store_id}/tables", status_code=status.HTTP_200_OK)
 async def list_tables(
     store_id: int,
-    is_active: bool = True,
+    is_active: bool = Query(True),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """List dining tables."""
     service = TableService(db)
     tables = service.list_tables(store_id, is_active)
-    return tables
+    table_responses = [TableResponse.model_validate(t) for t in tables]
+    return {"data": table_responses}
 
 
-@router.get("/{table_id}", response_model=TableResponse, status_code=status.HTTP_200_OK)
+@router.get("/tables/{table_id}", status_code=status.HTTP_200_OK)
 async def get_table(
     table_id: int,
     db: Session = Depends(get_db),
@@ -39,10 +40,11 @@ async def get_table(
     """Get table details."""
     service = TableService(db)
     table = service.get_table(table_id)
-    return table
+    table_response = TableResponse.model_validate(table)
+    return {"data": table_response}
 
 
-@router.post("/stores/{store_id}/tables", response_model=TableResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/stores/{store_id}/tables", status_code=status.HTTP_201_CREATED)
 async def create_table(
     store_id: int,
     table_data: TableCreate,
@@ -58,10 +60,11 @@ async def create_table(
         capacity=table_data.capacity,
         is_active=table_data.is_active
     )
-    return table
+    table_response = TableResponse.model_validate(table)
+    return {"data": table_response}
 
 
-@router.put("/{table_id}", response_model=TableResponse, status_code=status.HTTP_200_OK)
+@router.put("/tables/{table_id}", status_code=status.HTTP_200_OK)
 async def update_table(
     table_id: int,
     table_update: TableUpdate,
@@ -77,10 +80,11 @@ async def update_table(
         capacity=table_update.capacity,
         is_active=table_update.is_active
     )
-    return table
+    table_response = TableResponse.model_validate(table)
+    return {"data": table_response}
 
 
-@router.delete("/{table_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/tables/{table_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_table(
     table_id: int,
     db: Session = Depends(get_db),

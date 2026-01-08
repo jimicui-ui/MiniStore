@@ -13,13 +13,14 @@ from api.schemas.stores import (
     StoreHoursBulkUpdate,
     StoreOpenStatusResponse
 )
+from api.schemas.common import SuccessResponse
 from domain.services.store_service import StoreService
 from domain.models.user import User
 
 router = APIRouter(prefix="/stores", tags=["stores"])
 
 
-@router.get("/{store_id}", response_model=StoreResponse, status_code=status.HTTP_200_OK)
+@router.get("/{store_id}", status_code=status.HTTP_200_OK)
 async def get_store(
     store_id: int,
     db: Session = Depends(get_db),
@@ -28,10 +29,11 @@ async def get_store(
     """Get store details."""
     service = StoreService(db)
     store = service.get_store(store_id)
-    return store
+    store_response = StoreResponse.model_validate(store)
+    return {"data": store_response}
 
 
-@router.put("/{store_id}", response_model=StoreResponse, status_code=status.HTTP_200_OK)
+@router.put("/{store_id}", status_code=status.HTTP_200_OK)
 async def update_store(
     store_id: int,
     store_update: StoreUpdate,
@@ -51,10 +53,11 @@ async def update_store(
         phone=store_update.phone,
         email=store_update.email
     )
-    return store
+    store_response = StoreResponse.model_validate(store)
+    return {"data": store_response}
 
 
-@router.get("/{store_id}/hours", response_model=List[StoreHoursResponse], status_code=status.HTTP_200_OK)
+@router.get("/{store_id}/hours", status_code=status.HTTP_200_OK)
 async def get_store_hours(
     store_id: int,
     db: Session = Depends(get_db),
@@ -63,10 +66,11 @@ async def get_store_hours(
     """Get store operating hours."""
     service = StoreService(db)
     hours = service.get_store_hours(store_id)
-    return hours
+    hours_responses = [StoreHoursResponse.model_validate(h) for h in hours]
+    return {"data": hours_responses}
 
 
-@router.put("/{store_id}/hours", response_model=List[StoreHoursResponse], status_code=status.HTTP_200_OK)
+@router.put("/{store_id}/hours", status_code=status.HTTP_200_OK)
 async def update_store_hours(
     store_id: int,
     hours_update: StoreHoursBulkUpdate,
@@ -87,10 +91,11 @@ async def update_store_hours(
     ]
     
     hours = service.update_store_hours(store_id, hours_data)
-    return hours
+    hours_responses = [StoreHoursResponse.model_validate(h) for h in hours]
+    return {"data": hours_responses}
 
 
-@router.get("/{store_id}/is-open", response_model=StoreOpenStatusResponse, status_code=status.HTTP_200_OK)
+@router.get("/{store_id}/is-open", status_code=status.HTTP_200_OK)
 async def check_store_open(
     store_id: int,
     db: Session = Depends(get_db)
@@ -99,13 +104,14 @@ async def check_store_open(
     service = StoreService(db)
     is_open = service.is_store_open(store_id)
     
-    return StoreOpenStatusResponse(
+    response = StoreOpenStatusResponse(
         is_open=is_open,
         message="Store is open" if is_open else "Store is closed"
     )
+    return {"data": response}
 
 
-@router.get("/{store_id}/settings", response_model=StoreResponse, status_code=status.HTTP_200_OK)
+@router.get("/{store_id}/settings", status_code=status.HTTP_200_OK)
 async def get_store_settings(
     store_id: int,
     db: Session = Depends(get_db),
@@ -114,10 +120,11 @@ async def get_store_settings(
     """Get store settings (branding, tax, etc.)."""
     service = StoreService(db)
     store = service.get_store(store_id)
-    return store
+    store_response = StoreResponse.model_validate(store)
+    return {"data": store_response}
 
 
-@router.put("/{store_id}/branding/theme", response_model=StoreResponse, status_code=status.HTTP_200_OK)
+@router.put("/{store_id}/branding/theme", status_code=status.HTTP_200_OK)
 async def update_store_theme(
     store_id: int,
     theme_update: dict,
@@ -141,5 +148,6 @@ async def update_store_theme(
     
     db.commit()
     db.refresh(store)
-    return store
+    store_response = StoreResponse.model_validate(store)
+    return {"data": store_response}
 

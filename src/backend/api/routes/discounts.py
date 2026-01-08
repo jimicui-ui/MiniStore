@@ -11,13 +11,14 @@ from api.schemas.discounts import (
     DiscountUpdate,
     DiscountResponse
 )
+from api.schemas.common import SuccessResponse
 from domain.services.discount_service import DiscountService
 from domain.models.user import User
 
 router = APIRouter(prefix="/discounts", tags=["discounts"])
 
 
-@router.post("/", response_model=DiscountResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=SuccessResponse[DiscountResponse], status_code=status.HTTP_201_CREATED)
 async def create_discount(
     discount_data: DiscountCreate,
     db: Session = Depends(get_db),
@@ -46,12 +47,13 @@ async def create_discount(
         end_at=discount_data.end_at,
         targets=targets
     )
-    return discount
+    discount_response = DiscountResponse.model_validate(discount)
+    return SuccessResponse(data=discount_response)
 
 
-@router.get("/", response_model=List[DiscountResponse], status_code=status.HTTP_200_OK)
+@router.get("/", response_model=SuccessResponse[List[DiscountResponse]], status_code=status.HTTP_200_OK)
 async def list_discounts(
-    store_id: Optional[int] = Query(None),
+    store_id: int = Query(...),
     is_active: Optional[bool] = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
@@ -62,10 +64,13 @@ async def list_discounts(
         store_id=store_id,
         is_active=is_active
     )
-    return discounts
+    # Convert to response models
+    discount_responses = [DiscountResponse.model_validate(d) for d in discounts]
+    # Return wrapped in SuccessResponse
+    return SuccessResponse(data=discount_responses)
 
 
-@router.get("/{discount_id}", response_model=DiscountResponse, status_code=status.HTTP_200_OK)
+@router.get("/{discount_id}", response_model=SuccessResponse[DiscountResponse], status_code=status.HTTP_200_OK)
 async def get_discount(
     discount_id: int,
     db: Session = Depends(get_db),
@@ -74,10 +79,11 @@ async def get_discount(
     """Get discount details."""
     service = DiscountService(db)
     discount = service.get_discount(discount_id)
-    return discount
+    discount_response = DiscountResponse.model_validate(discount)
+    return SuccessResponse(data=discount_response)
 
 
-@router.put("/{discount_id}", response_model=DiscountResponse, status_code=status.HTTP_200_OK)
+@router.put("/{discount_id}", response_model=SuccessResponse[DiscountResponse], status_code=status.HTTP_200_OK)
 async def update_discount(
     discount_id: int,
     discount_update: DiscountUpdate,
@@ -95,7 +101,8 @@ async def update_discount(
         start_at=discount_update.start_at,
         end_at=discount_update.end_at
     )
-    return discount
+    discount_response = DiscountResponse.model_validate(discount)
+    return SuccessResponse(data=discount_response)
 
 
 @router.delete("/{discount_id}", status_code=status.HTTP_204_NO_CONTENT)

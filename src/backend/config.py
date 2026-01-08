@@ -68,7 +68,8 @@ class Settings(BaseSettings):
         # Ensure .env file is loaded from the same directory as config.py
         env_file=os.path.join(os.path.dirname(__file__), ".env"),
         env_file_encoding="utf-8",
-        case_sensitive=False
+        case_sensitive=False,
+        extra="ignore"  # Ignore extra fields from .env file
     )
 
 

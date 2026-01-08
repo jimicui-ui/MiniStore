@@ -57,10 +57,10 @@ Admin can configure core store settings that affect all operations.
   - **Default Language**: Set default language (English, French, or Chinese). Default: English.
   - **Supported Languages**: Configure which languages the store supports (can enable/disable French and Chinese)
   - **Language Codes**: English='en', French='fr', Chinese='zh'
-- **Receipt Printer Width**: Configure receipt printer width for thermal receipts
-  - Options: 2" (58mm), 3" (80mm - default), or 4" (112mm)
-  - Determines the width of thermal receipt PDF format
-  - Standard PDF receipts are always 8.5" x 11" regardless of this setting
+- **Receipt Printer Width**: Configure receipt printer width for text receipts
+  - Options: 2" (58mm = 48 chars), 3" (80mm = 64 chars - default), or 4" (112mm = 80 chars)
+  - Determines the character width of plain text receipt format
+  - Default: 3" (80mm = 64 characters)
 
 #### 4.1.2 Store Status
 - **Quick Open/Close Toggle**: `is_open` flag for immediate store closure (emergency or manual override)
@@ -407,11 +407,13 @@ Admin can view and monitor all orders in the system.
 Admin can generate and view receipts for any order.
 
 #### 7.2.1 Receipt Formats
-- **HTML Receipt**: For display in web browser
-- **PDF Receipt (Standard)**: For printing on standard 8.5" x 11" paper (for regular printers)
-- **PDF Receipt (Thermal)**: For printing on thermal receipt printers (2", 3", or 4" width)
-  - Optimized for narrow width (condensed layout, smaller fonts, minimal margins)
-  - Width configured in store settings (default: 3" / 80mm)
+- **Plain Text Receipt (Primary)**: For printing on thermal receipt printers
+  - Optimized for receipt printer widths: 58mm (48 chars), 80mm (64 chars), or 112mm (80 chars)
+  - Formatted with proper alignment, separators, and line wrapping
+  - Width configured in store settings (default: 3" / 80mm / 64 chars)
+- **HTML Receipt (Secondary)**: For display in web browser
+  - Wraps plain text receipt in HTML for web display
+  - Preserves text formatting and alignment
 - **Multi-Language Support**: Receipts can be generated in selected language (English, French, Chinese) by including `language` parameter in receipt API request
 
 #### 7.2.2 Receipt Content
@@ -424,10 +426,12 @@ Admin can generate and view receipts for any order.
 - Table number (if dine-in order)
 
 #### 7.2.3 API Endpoints
-- `GET /api/v1/orders/{order_id}/receipt?language={lang}` - Generate HTML receipt (optional language parameter: en, fr, zh)
-- `GET /api/v1/orders/{order_id}/receipt.pdf?language={lang}&format=standard` - Generate standard PDF receipt (8.5" x 11" format, optional language parameter: en, fr, zh)
-- `GET /api/v1/orders/{order_id}/receipt.pdf?language={lang}&format=thermal` - Generate thermal receipt printer PDF (narrow width, optional language parameter: en, fr, zh)
-- **Receipt Printer Format**: When `format=thermal` is specified, receipt width is determined by store's receipt printer width setting (2", 3", or 4").
+- `GET /api/v1/orders/{order_id}/receipt?format=text&printer_width={width}&language={lang}` - Generate plain text receipt for receipt printer (default format)
+  - `format`: `text` (default) or `html`
+  - `printer_width`: Optional printer width in mm (58, 80, or 112). If not specified, uses store's `receipt_printer_width` setting
+  - `language`: Optional language parameter (en, fr, zh)
+- `GET /api/v1/orders/{order_id}/receipt?format=html&language={lang}` - Generate HTML receipt for web display
+- **Receipt Printer Format**: Receipt width is determined by `printer_width` parameter or store's receipt printer width setting (58mm/80mm/112mm).
 
 ---
 

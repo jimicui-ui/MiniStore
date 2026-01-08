@@ -198,6 +198,11 @@ class ReportingService:
             writer.writerow(["Total Revenue", data["total_revenue"]])
             writer.writerow(["Total Tax", data["total_tax"]])
             writer.writerow(["Total Discounts", data["total_discounts"]])
+        elif report_type == "daily_orders":
+            writer.writerow(["Date", data.get("date", "")])
+            writer.writerow(["Total Orders", data.get("total_orders", 0)])
+            writer.writerow(["Total Revenue", data.get("total_revenue", 0)])
+            writer.writerow(["Total Items", data.get("total_items", 0)])
         elif report_type == "sales":
             writer.writerow(["Metric", "Value"])
             writer.writerow(["Total Revenue", data["total_revenue"]])

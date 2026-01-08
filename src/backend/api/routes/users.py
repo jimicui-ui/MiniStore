@@ -152,7 +152,7 @@ async def delete_role(
     return None
 
 
-@router.get("/{user_id}", response_model=UserResponse, status_code=status.HTTP_200_OK)
+@router.get("/{user_id}", status_code=status.HTTP_200_OK)
 async def get_user(
     user_id: int,
     db: Session = Depends(get_db),
@@ -161,10 +161,11 @@ async def get_user(
     """Get user details."""
     service = UserService(db)
     user = service.get_user(user_id)
-    return user
+    user_response = UserResponse.model_validate(user)
+    return {"data": user_response}
 
 
-@router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 async def create_user(
     user_data: UserCreate,
     db: Session = Depends(get_db),
@@ -179,10 +180,11 @@ async def create_user(
         password=user_data.password,
         status=user_data.status
     )
-    return user
+    user_response = UserResponse.model_validate(user)
+    return {"data": user_response}
 
 
-@router.put("/{user_id}", response_model=UserResponse, status_code=status.HTTP_200_OK)
+@router.put("/{user_id}", status_code=status.HTTP_200_OK)
 async def update_user(
     user_id: int,
     user_update: UserUpdate,
@@ -197,7 +199,8 @@ async def update_user(
         email=user_update.email,
         status=user_update.status
     )
-    return user
+    user_response = UserResponse.model_validate(user)
+    return {"data": user_response}
 
 
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -212,7 +215,7 @@ async def delete_user(
     return None
 
 
-@router.get("/{user_id}/roles", response_model=List[RoleResponse], status_code=status.HTTP_200_OK)
+@router.get("/{user_id}/roles", status_code=status.HTTP_200_OK)
 async def get_user_roles(
     user_id: int,
     db: Session = Depends(get_db),
@@ -221,10 +224,11 @@ async def get_user_roles(
     """Get user's assigned roles."""
     service = UserService(db)
     roles = service.get_user_roles(user_id)
-    return roles
+    role_responses = [RoleResponse.model_validate(r) for r in roles]
+    return {"data": role_responses}
 
 
-@router.put("/{user_id}/roles", response_model=UserResponse, status_code=status.HTTP_200_OK)
+@router.put("/{user_id}/roles", status_code=status.HTTP_200_OK)
 async def assign_user_roles(
     user_id: int,
     role_assign: UserRoleAssign,
@@ -234,80 +238,7 @@ async def assign_user_roles(
     """Assign/update user roles."""
     service = UserService(db)
     user = service.assign_roles(user_id, role_assign.role_ids)
-    return user
+    user_response = UserResponse.model_validate(user)
+    return {"data": user_response}
 
-
-@router.get("/roles", response_model=List[RoleResponse], status_code=status.HTTP_200_OK)
-async def list_roles(
-    store_id: int = Query(...),
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)
-):
-    """List all roles."""
-    roles = db.query(Role).filter(Role.store_id == store_id).all()
-    # Convert SQLAlchemy models to Pydantic schemas
-    role_responses = [RoleResponse.model_validate(r) for r in roles]
-    return role_responses
-
-
-@router.post("/roles", response_model=RoleResponse, status_code=status.HTTP_201_CREATED)
-async def create_role(
-    role_data: RoleCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)
-):
-    """Create new role."""
-    # Check if role already exists
-    existing = db.query(Role).filter(
-        Role.store_id == role_data.store_id,
-        Role.name == role_data.name
-    ).first()
-    
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Role with this name already exists"
-        )
-    
-    role = Role(
-        store_id=role_data.store_id,
-        name=role_data.name
-    )
-    db.add(role)
-    db.commit()
-    db.refresh(role)
-    return role
-
-
-@router.put("/roles/{role_id}", response_model=RoleResponse, status_code=status.HTTP_200_OK)
-async def update_role(
-    role_id: int,
-    role_update: dict,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(require_admin)
-):
-    """Update role."""
-    from domain.exceptions import NotFoundError
-    
-    role = db.query(Role).filter(Role.id == role_id).first()
-    if not role:
-        raise NotFoundError("Role", role_id)
-    
-    if "name" in role_update:
-        # Check if name already exists for this store
-        existing = db.query(Role).filter(
-            Role.store_id == role.store_id,
-            Role.name == role_update["name"],
-            Role.id != role_id
-        ).first()
-        if existing:
-            raise HTTPException(
-                status_code=status.HTTP_409_CONFLICT,
-                detail="Role with this name already exists"
-            )
-        role.name = role_update["name"]
-    
-    db.commit()
-    db.refresh(role)
-    return role
 

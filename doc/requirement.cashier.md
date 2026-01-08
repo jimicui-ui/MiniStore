@@ -8,7 +8,7 @@ The Cashier Portal provides operational capabilities for:
 - Order creation and management for walk-in customers
 - Product search and selection
 - Payment processing (cash, card, other)
-- Receipt generation (HTML display and PDF printing)
+- Receipt generation (plain text for receipt printers, HTML for web display)
 - Refund and void processing
 - Order lookup and status viewing
 - Multi-language support
@@ -175,11 +175,14 @@ Cashiers record payments for orders after order is created and submitted.
 ## 7) Receipt Generation
 
 ### 7.1 Receipt Formats
-Cashiers can generate receipts for customers in multiple formats.
+Cashiers can generate receipts for customers in plain text format for receipt printers.
 
 #### 7.1.1 Receipt Types
-- **HTML Receipt**: For display on screen (customer can view on cashier's screen or their own device)
-- **PDF Receipt**: For printing and downloading (printable format for customer)
+- **Plain Text Receipt (Primary)**: For printing on thermal receipt printers
+  - Optimized for receipt printer widths: 58mm (48 chars), 80mm (64 chars), or 112mm (80 chars)
+  - Formatted with proper alignment, separators, and line wrapping
+- **HTML Receipt (Secondary)**: For display on screen (customer can view on cashier's screen or their own device)
+  - Wraps plain text receipt in HTML for web display
 
 #### 7.1.2 Receipt Content
 - Store name and contact information (address, phone, email)
@@ -197,15 +200,17 @@ Cashiers can generate receipts for customers in multiple formats.
 
 #### 7.1.4 Receipt Workflow
 1. Order is created and payment is processed
-2. Cashier generates receipt (HTML for display or PDF for printing)
-3. Receipt displayed on screen or printed for customer
+2. Cashier generates receipt (plain text for printing or HTML for display)
+3. Receipt printed on receipt printer or displayed on screen for customer
 4. Customer receives receipt
 
 #### 7.1.5 API Endpoints
-- `GET /api/v1/orders/{order_id}/receipt?language={lang}` - Generate HTML receipt (optional language parameter: en, fr, zh)
-- `GET /api/v1/orders/{order_id}/receipt.pdf?language={lang}&format=standard` - Generate standard PDF receipt (8.5" x 11" format, optional language parameter: en, fr, zh)
-- `GET /api/v1/orders/{order_id}/receipt.pdf?language={lang}&format=thermal` - Generate thermal receipt printer PDF (narrow width, optional language parameter: en, fr, zh)
-- **Receipt Printer Format**: When `format=thermal` is specified, receipt width is determined by store's receipt printer width setting (2", 3", or 4").
+- `GET /api/v1/orders/{order_id}/receipt?format=text&printer_width={width}&language={lang}` - Generate plain text receipt for receipt printer (default format)
+  - `format`: `text` (default) or `html`
+  - `printer_width`: Optional printer width in mm (58, 80, or 112). If not specified, uses store's `receipt_printer_width` setting
+  - `language`: Optional language parameter (en, fr, zh)
+- `GET /api/v1/orders/{order_id}/receipt?format=html&language={lang}` - Generate HTML receipt for web display
+- **Receipt Printer Format**: Receipt width is determined by `printer_width` parameter or store's receipt printer width setting (58mm/80mm/112mm).
 
 ---
 
@@ -507,7 +512,7 @@ Cashier Portal operations interact with database tables as defined in `requireme
 The Cashier Portal provides essential operational capabilities for in-store cashiers to:
 1. **Create Orders**: Quickly create orders for walk-in customers with product search and selection
 2. **Process Payments**: Record payments (cash, card, other) and handle payment processing
-3. **Generate Receipts**: Create receipts in HTML (display) and PDF (printing) formats with multi-language support
+3. **Generate Receipts**: Create receipts in plain text (for receipt printers) and HTML (for web display) formats with multi-language support
 4. **Handle Refunds/Voids**: Process refunds and void payments with proper authorization and audit tracking
 5. **Lookup Orders**: Find orders quickly by order number, customer info, or date range
 6. **Override Store Hours**: Bypass store hours validation for special circumstances

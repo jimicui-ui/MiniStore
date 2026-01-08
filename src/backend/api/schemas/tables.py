@@ -8,7 +8,6 @@ from typing import Optional
 
 class TableCreate(BaseModel):
     """Table create schema."""
-    store_id: int
     name_or_number: str
     area: Optional[str] = None
     capacity: Optional[int] = None

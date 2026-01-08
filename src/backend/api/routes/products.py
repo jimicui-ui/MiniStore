@@ -62,7 +62,7 @@ async def list_products(
     return PaginatedResponse(data=product_responses, pagination=pagination)
 
 
-@router.get("/{product_id}", response_model=ProductResponse, status_code=status.HTTP_200_OK)
+@router.get("/{product_id}", status_code=status.HTTP_200_OK)
 async def get_product(
     product_id: int,
     language: Optional[str] = Query(None),
@@ -72,10 +72,11 @@ async def get_product(
     """Get product details."""
     service = ProductService(db)
     product = service.get_product(product_id, language)
-    return product
+    product_response = ProductResponse.model_validate(product)
+    return {"data": product_response}
 
 
-@router.post("/", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 async def create_product(
     product_data: ProductCreate,
     db: Session = Depends(get_db),
@@ -93,10 +94,11 @@ async def create_product(
         is_active=product_data.is_active,
         image_url=product_data.image_url
     )
-    return product
+    product_response = ProductResponse.model_validate(product)
+    return {"data": product_response}
 
 
-@router.put("/{product_id}", response_model=ProductResponse, status_code=status.HTTP_200_OK)
+@router.put("/{product_id}", status_code=status.HTTP_200_OK)
 async def update_product(
     product_id: int,
     product_update: ProductUpdate,
@@ -114,7 +116,8 @@ async def update_product(
         is_active=product_update.is_active,
         image_url=product_update.image_url
     )
-    return product
+    product_response = ProductResponse.model_validate(product)
+    return {"data": product_response}
 
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -192,4 +195,30 @@ async def get_product_options(
     service = ProductService(db)
     options = service.get_product_options(product_id)
     return options
+
+
+@router.post("/{product_id}/options", status_code=status.HTTP_201_CREATED)
+async def create_product_option(
+    product_id: int,
+    option_data: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    """Create product option."""
+    from domain.services.product_option_service import ProductOptionService
+    from api.schemas.product_options import ProductOptionCreate, ProductOptionResponse
+    
+    service = ProductOptionService(db)
+    option = service.create_option(
+        store_id=option_data.get("store_id"),
+        product_id=product_id,
+        name=option_data.get("name"),
+        selection_type=option_data.get("selection_type"),
+        is_required=option_data.get("is_required", False),
+        min_select=option_data.get("min_select"),
+        max_select=option_data.get("max_select"),
+        sort_order=option_data.get("sort_order", 0)
+    )
+    option_response = ProductOptionResponse.model_validate(option)
+    return {"data": option_response}
 

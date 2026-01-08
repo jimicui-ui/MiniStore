@@ -151,10 +151,21 @@ class DiscountService:
         
         # Check date range
         now = datetime.now(timezone.utc)
-        if discount.start_at and now < discount.start_at:
-            raise ValidationError("Discount has not started yet")
-        if discount.end_at and now > discount.end_at:
-            raise ValidationError("Discount has expired")
+        # Normalize datetimes to timezone-aware (UTC) for comparison
+        if discount.start_at:
+            start_at = discount.start_at
+            if start_at.tzinfo is None:
+                # If naive, assume UTC
+                start_at = start_at.replace(tzinfo=timezone.utc)
+            if now < start_at:
+                raise ValidationError("Discount has not started yet")
+        if discount.end_at:
+            end_at = discount.end_at
+            if end_at.tzinfo is None:
+                # If naive, assume UTC
+                end_at = end_at.replace(tzinfo=timezone.utc)
+            if now > end_at:
+                raise ValidationError("Discount has expired")
         
         # Check value
         if discount.value <= 0:

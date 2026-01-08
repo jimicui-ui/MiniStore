@@ -219,8 +219,8 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
-| GET | `/api/v1/orders/{order_id}/receipt` | Generate receipt for order (HTML format for display). Optional: `language=en|fr|zh` parameter for multi-language receipts | Customer/Cashier/Admin |
-| GET | `/api/v1/orders/{order_id}/receipt.pdf` | Generate receipt for order (PDF format). Optional: `language=en|fr|zh` and `format=standard|thermal` parameters. Default: `format=standard` (8.5" x 11"). `format=thermal` uses store's receipt printer width setting (2"/3"/4") | Customer/Cashier/Admin |
+| GET | `/api/v1/orders/{order_id}/receipt` | Generate receipt for order (plain text format for receipt printer, default). Optional parameters: `format=text|html`, `printer_width=58|80|112` (mm), `language=en|fr|zh`. Default: `format=text`, uses store's `receipt_printer_width` if `printer_width` not specified | Customer/Cashier/Admin |
+| GET | `/api/v1/orders/{order_id}/receipt?format=html` | Generate receipt for order (HTML format for web display). Optional: `language=en|fr|zh` parameter for multi-language receipts | Customer/Cashier/Admin |
 
 **Total: 2 APIs**
 

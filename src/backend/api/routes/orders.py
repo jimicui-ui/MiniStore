@@ -21,7 +21,7 @@ from domain.models.user import User
 router = APIRouter(prefix="/orders", tags=["orders"])
 
 
-@router.post("/", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED)
 async def create_order(
     order_data: OrderCreate,
     db: Session = Depends(get_db),
@@ -62,7 +62,8 @@ async def create_order(
         ignore_store_hours=order_data.ignore_store_hours
     )
     
-    return order
+    order_response = OrderResponse.model_validate(order)
+    return {"data": order_response}
 
 
 @router.get("/", status_code=status.HTTP_200_OK)
@@ -104,7 +105,7 @@ async def list_orders(
     return PaginatedResponse(data=order_responses, pagination=pagination)
 
 
-@router.get("/{order_id}", response_model=OrderResponse, status_code=status.HTTP_200_OK)
+@router.get("/{order_id}", status_code=status.HTTP_200_OK)
 async def get_order(
     order_id: int,
     db: Session = Depends(get_db),
@@ -113,10 +114,11 @@ async def get_order(
     """Get order details."""
     service = OrderService(db)
     order = service.get_order(order_id)
-    return order
+    order_response = OrderResponse.model_validate(order)
+    return {"data": order_response}
 
 
-@router.put("/{order_id}", response_model=OrderResponse, status_code=status.HTTP_200_OK)
+@router.put("/{order_id}", status_code=status.HTTP_200_OK)
 async def update_order(
     order_id: int,
     order_update: OrderUpdate,
@@ -132,7 +134,8 @@ async def update_order(
         customer_email=order_update.customer_email,
         notes=order_update.notes
     )
-    return order
+    order_response = OrderResponse.model_validate(order)
+    return {"data": order_response}
 
 
 @router.delete("/{order_id}", response_model=OrderResponse, status_code=status.HTTP_200_OK)
@@ -217,7 +220,7 @@ async def get_order_items(
     return order.items
 
 
-@router.put("/{order_id}/status", response_model=OrderResponse, status_code=status.HTTP_200_OK)
+@router.put("/{order_id}/status", status_code=status.HTTP_200_OK)
 async def update_order_status(
     order_id: int,
     status_update: dict,
@@ -225,30 +228,15 @@ async def update_order_status(
     current_user: User = Depends(require_cashier_or_admin)
 ):
     """Update order status."""
-    from domain.exceptions import BusinessRuleError
-    
     service = OrderService(db)
-    order = service.get_order(order_id)
     
     new_status = status_update.get("status")
     if not new_status:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="status field is required")
     
-    valid_statuses = ["New", "Preparing", "Pending for Bill", "Paid", "Completed", "Cancelled"]
-    if new_status not in valid_statuses:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Invalid status. Valid statuses: {valid_statuses}"
-        )
-    
-    # Business rule: Can't change status if already Paid/Completed/Cancelled
-    if order.status in ["Paid", "Completed", "Cancelled"]:
-        raise BusinessRuleError(f"Cannot change status from {order.status}")
-    
-    order.status = new_status
-    db.commit()
-    db.refresh(order)
-    return order
+    order = service.update_order_status(order_id, new_status)
+    order_response = OrderResponse.model_validate(order)
+    return {"data": order_response}
 
 
 @router.get("/{order_id}/status", response_model=List[dict], status_code=status.HTTP_200_OK)
@@ -270,4 +258,76 @@ async def get_order_status_history(
     }]
     
     return history_data
+
+
+@router.post("/{order_id}/payments", status_code=status.HTTP_201_CREATED)
+async def create_order_payment(
+    order_id: int,
+    payment_data: dict,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_cashier_or_admin)
+):
+    """Record payment for an order."""
+    from domain.services.payment_service import PaymentService
+    from api.schemas.payments import PaymentResponse, PaymentCreate
+    from pydantic import ValidationError as PydanticValidationError
+    
+    # Convert dict to PaymentCreate for validation
+    try:
+        payment_create = PaymentCreate(
+            order_id=order_id,
+            method=payment_data.get("method"),
+            amount=payment_data.get("amount"),
+            currency=payment_data.get("currency", "USD"),
+            reference=payment_data.get("reference")
+        )
+    except PydanticValidationError as e:
+        # Return 422 for validation errors
+        # Convert error details to JSON-serializable format
+        error_details = []
+        for error in e.errors():
+            error_details.append({
+                "loc": list(error.get("loc", [])),
+                "msg": str(error.get("msg", "")),
+                "type": str(error.get("type", ""))
+            })
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=error_details
+        )
+    
+    service = PaymentService(db)
+    payment = service.create_payment(
+        order_id=payment_create.order_id,
+        method=payment_create.method,
+        amount=payment_create.amount,
+        currency=payment_create.currency,
+        reference=payment_create.reference
+    )
+    payment_response = PaymentResponse.model_validate(payment)
+    return {"data": payment_response}
+
+
+@router.get("/{order_id}/payments", status_code=status.HTTP_200_OK)
+async def get_order_payments(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """Get payment history for order."""
+    from domain.services.payment_service import PaymentService
+    from domain.services.order_service import OrderService
+    from api.schemas.payments import PaymentResponse
+    
+    # Validate order exists
+    order_service = OrderService(db)
+    try:
+        order_service.get_order(order_id)
+    except:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    
+    service = PaymentService(db)
+    payments = service.list_payments(order_id=order_id)
+    payment_responses = [PaymentResponse.model_validate(p) for p in payments]
+    return {"data": payment_responses}
 

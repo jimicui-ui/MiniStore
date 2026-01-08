@@ -231,6 +231,37 @@ class OrderService:
         self.db.refresh(order)
         return order
     
+    def update_order_status(self, order_id: int, new_status: str) -> Order:
+        """Update order status with validation."""
+        order = self.get_order(order_id)
+        
+        valid_statuses = ["New", "Preparing", "Pending for Bill", "Paid", "Completed", "Cancelled"]
+        if new_status not in valid_statuses:
+            raise ValidationError(f"Invalid status. Valid statuses: {valid_statuses}")
+        
+        # Business rule: Can't change status if already Paid/Completed/Cancelled
+        if order.status in ["Paid", "Completed", "Cancelled"]:
+            raise BusinessRuleError(f"Cannot change status from {order.status}")
+        
+        # Validate status transitions
+        valid_transitions = {
+            "New": ["Preparing", "Cancelled"],
+            "Preparing": ["Pending for Bill", "Cancelled"],
+            "Pending for Bill": ["Paid", "Cancelled"],
+            "Paid": ["Completed"],
+            "Completed": [],  # Terminal state
+            "Cancelled": []  # Terminal state
+        }
+        
+        allowed_next = valid_transitions.get(order.status, [])
+        if new_status not in allowed_next and new_status != order.status:
+            raise BusinessRuleError(f"Invalid status transition from {order.status} to {new_status}")
+        
+        order.status = new_status
+        self.db.commit()
+        self.db.refresh(order)
+        return order
+    
     def cancel_order(self, order_id: int) -> Order:
         """Cancel an order."""
         order = self.get_order(order_id)
@@ -410,9 +441,9 @@ class OrderService:
             if not customer_email:
                 raise ValidationError("customer_email is required for takeaway orders")
             
-            # Validate email format
+            # Validate email format (disable DNS deliverability check for test environments)
             try:
-                validate_email(customer_email)
+                validate_email(customer_email, check_deliverability=False)
             except EmailNotValidError:
                 raise ValidationError("Invalid email format")
             
@@ -667,9 +698,30 @@ class OrderService:
     
     def _generate_order_number(self, store_timezone: str) -> str:
         """Generate unique order number using store's timezone."""
+        import time
         store_tz = tz(store_timezone)
+        max_attempts = 10
+        
+        for attempt in range(max_attempts):
+            now = datetime.now(store_tz)
+            timestamp = now.strftime("%Y-%m-%d-%H-%M-%S")
+            # Use larger random range (0-999) instead of (0-99) for better uniqueness
+            random_suffix = f"{random.randint(0, 999):03d}"
+            order_number = f"ORD-{timestamp}-{random_suffix}"
+            
+            # Check for uniqueness
+            existing = self.db.query(Order).filter(Order.order_number == order_number).first()
+            if not existing:
+                return order_number
+            
+            # If collision, wait a bit and retry with new timestamp
+            if attempt < max_attempts - 1:
+                time.sleep(0.01)  # 10ms delay to get different timestamp
+        
+        # Fallback: use current microsecond for extra uniqueness if still colliding
         now = datetime.now(store_tz)
         timestamp = now.strftime("%Y-%m-%d-%H-%M-%S")
-        random_suffix = f"{random.randint(0, 99):02d}"
-        return f"ORD-{timestamp}-{random_suffix}"
+        # Use microseconds (last 3 digits) for final attempt, maintaining 3-digit format
+        micro_digits = f"{(now.microsecond % 1000):03d}"
+        return f"ORD-{timestamp}-{micro_digits}"
 

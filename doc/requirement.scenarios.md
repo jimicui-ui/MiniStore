@@ -125,8 +125,8 @@ sequenceDiagram
     Backend-->>CashierPortal: Payment recorded
     
     Cashier->>CashierPortal: Generate receipt
-    CashierPortal->>Backend: GET /api/v1/orders/{id}/receipt.pdf
-    Backend-->>CashierPortal: PDF Receipt
+    CashierPortal->>Backend: GET /api/v1/orders/{id}/receipt?format=text
+    Backend-->>CashierPortal: Plain Text Receipt
     Cashier-->>Customer: Receipt printed
 ```
 
@@ -362,21 +362,22 @@ sequenceDiagram
     Backend->>Backend: Get store info
     Backend->>Backend: Get translations (if language specified)
     
-    Backend->>ReceiptService: Generate HTML receipt
-    ReceiptService->>ReceiptService: Apply store branding
+    Backend->>ReceiptService: Generate text receipt
+    ReceiptService->>ReceiptService: Format for receipt printer width
     ReceiptService->>ReceiptService: Format order items
     ReceiptService->>ReceiptService: Calculate totals
-    ReceiptService-->>Backend: HTML receipt
+    ReceiptService-->>Backend: Plain text receipt
     
-    Backend-->>CashierPortal: HTML receipt
+    Backend-->>CashierPortal: Plain text receipt
     
-    Cashier->>CashierPortal: Request PDF
-    CashierPortal->>Backend: GET /api/v1/orders/{id}/receipt.pdf?language=en
-    Backend->>ReceiptService: Convert HTML to PDF
-    ReceiptService-->>Backend: PDF receipt
-    Backend-->>CashierPortal: PDF receipt
+    Cashier->>CashierPortal: Request text receipt
+    CashierPortal->>Backend: GET /api/v1/orders/{id}/receipt?format=text&language=en
+    Backend->>ReceiptService: Generate plain text receipt
+    ReceiptService->>ReceiptService: Format for receipt printer width
+    ReceiptService-->>Backend: Plain text receipt
+    Backend-->>CashierPortal: Plain text receipt
     
-    Cashier-->>Cashier: Print receipt
+    Cashier-->>Cashier: Print receipt on receipt printer
 ```
 
 ---
@@ -493,10 +494,10 @@ flowchart LR
     end
     
     subgraph "Receipt"
-        R1[Cashier Portal] -->|GET /api/v1/orders/{id}/receipt.pdf| R2[Backend API]
+        R1[Cashier Portal] -->|GET /api/v1/orders/{id}/receipt?format=text| R2[Backend API]
         R2 -->|Query Order| O4
-        R2 -->|Generate PDF| R3[Receipt Service]
-        R3 -->|Return PDF| R1
+        R2 -->|Generate text receipt| R3[Receipt Service]
+        R3 -->|Return plain text| R1
     end
     
     O4 -.->|Data Flow| P2
@@ -575,7 +576,7 @@ flowchart LR
 - Product search and selection
 - Order modification (add items even when ready)
 - Payment processing (cash, card, other)
-- Receipt generation (HTML/PDF)
+- Receipt generation (plain text/HTML)
 - Refund and void processing
 - Order lookup and status viewing
 - Multi-language support
@@ -596,7 +597,7 @@ flowchart LR
 - Item-level status tracking
 - Automatic order status updates
 - Store hours validation
-- Receipt generation (HTML/PDF)
+- Receipt generation (plain text/HTML)
 - Comprehensive testing (100% API, >95% unit coverage)
 
 **Database:**

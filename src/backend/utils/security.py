@@ -27,7 +27,11 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return bcrypt.checkpw(password_bytes, hash_bytes)
     except Exception:
         # Fallback to passlib if bcrypt fails
-        return pwd_context.verify(plain_password, hashed_password)
+        try:
+            return pwd_context.verify(plain_password, hashed_password)
+        except Exception:
+            # If both fail, return False
+            return False
 
 
 def get_password_hash(password: str) -> str:

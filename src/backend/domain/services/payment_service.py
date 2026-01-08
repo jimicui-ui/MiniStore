@@ -2,7 +2,7 @@
 Payment service for payment processing, refunds, and voids.
 """
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from typing import Optional
 from sqlalchemy.orm import Session
 
@@ -98,7 +98,8 @@ class PaymentService:
         """Process refund for a payment."""
         payment = self.get_payment(payment_id)
         
-        if payment.status != "paid":
+        # Allow refunding paid payments or partially refunded payments
+        if payment.status not in ["paid", "refunded-partial"]:
             raise ValidationError("Can only refund paid payments")
         
         if amount <= 0:
@@ -107,14 +108,50 @@ class PaymentService:
         if amount > payment.amount:
             raise ValidationError("Refund amount cannot exceed payment amount")
         
-        # Check if there are previous refunds
-        previous_refunds = self.db.query(Payment).filter(
+        # Calculate remaining refundable amount
+        # Check if there are other refund payment records for this order
+        other_refund_payments = self.db.query(Payment).filter(
             Payment.order_id == payment.order_id,
+            Payment.id != payment_id,
             Payment.status.in_(["refunded-full", "refunded-partial"])
         ).all()
         
-        total_refunded = sum(p.amount for p in previous_refunds if p.id != payment_id)
-        remaining_amount = payment.amount - total_refunded
+        total_refunded_from_other_payments = sum(p.amount for p in other_refund_payments)
+        
+        # For the same payment being refunded multiple times:
+        # We need to track cumulative refunds, but without a refunded_amount field,
+        # we'll use a workaround: store refunded amount in refund_reason or use audit logs
+        # For now, if payment is already refunded-partial, we'll parse the refund_reason
+        # to extract previous refund amount, or use a simpler approach
+        
+        # Simple approach: if already refunded-partial, we can't easily track remaining
+        # So we'll check audit logs or use a conservative estimate
+        # For this implementation, we'll allow refunding if amount <= payment.amount
+        # and rely on business logic to prevent over-refunding
+        if payment.status == "refunded-partial":
+            # Try to get refunded amount from audit logs
+            from domain.models.audit import AuditLog
+            refund_logs = self.db.query(AuditLog).filter(
+                AuditLog.entity_type == "Payment",
+                AuditLog.entity_id == payment_id,
+                AuditLog.action == "refund"
+            ).all()
+            
+            # Sum up refund amounts from audit logs
+            import json
+            total_refunded_this_payment = Decimal("0.00")
+            for log in refund_logs:
+                if log.after_json:
+                    try:
+                        after_data = json.loads(log.after_json) if isinstance(log.after_json, str) else log.after_json
+                        if isinstance(after_data, dict) and "amount" in after_data:
+                            total_refunded_this_payment += Decimal(str(after_data["amount"]))
+                    except (ValueError, TypeError, json.JSONDecodeError, InvalidOperation):
+                        pass
+            
+            remaining_amount = payment.amount - total_refunded_this_payment - total_refunded_from_other_payments
+        else:
+            remaining_amount = payment.amount - total_refunded_from_other_payments
         
         if amount > remaining_amount:
             raise ValidationError(f"Refund amount exceeds remaining refundable amount: {remaining_amount}")

@@ -1111,9 +1111,11 @@ def get_product_with_translation(product_id: int, language: str, db: Session) ->
 ### Receipt Generation
 
 **Formats:**
-- HTML - For browser display
-- PDF (Standard) - 8.5" x 11" format
-- PDF (Thermal) - Narrow width (2", 3", or 4" based on `stores.receipt_printer_width`)
+- Plain Text (Primary) - For thermal receipt printers
+  - Optimized for receipt printer widths: 58mm (48 chars), 80mm (64 chars), or 112mm (80 chars)
+  - Formatted with proper alignment, separators, and line wrapping
+- HTML (Secondary) - For browser display
+  - Wraps plain text receipt in HTML `<pre>` tag for web display
 
 **Content Required:**
 - Store name, address, phone, email
@@ -1129,47 +1131,23 @@ def get_product_with_translation(product_id: int, language: str, db: Session) ->
 - Generate receipt content in specified language (if translations available)
 - Fall back to default language if translation missing
 
+**Receipt Printer Width Support:**
+- Support different receipt widths: 58mm (48 chars), 80mm (64 chars), or 112mm (80 chars)
+- Store can configure receipt printer width in `stores.receipt_printer_width` (default: 80mm)
+- Content automatically formatted to fit within receipt width (text wrapping, truncated long names if needed)
+
 **Implementation:**
 ```python
-from jinja2 import Template
-from weasyprint import HTML
+from utils.receipt_generator import generate_receipt_text, generate_receipt_html
 
-def generate_receipt_pdf(order: Order, language: str = "en", format: str = "standard") -> bytes:
-    """Generate receipt PDF."""
-    # Get translations for language
-    store = order.store
-    
-    # Load receipt template
-    template = load_template("receipt.html")
-    
-    # Get translated content
-    items_data = []
-    for item in order.items:
-        product_translation = get_product_translation(item.product_id, language)
-        items_data.append({
-            "name": product_translation.name,
-            "quantity": item.quantity,
-            "price": item.unit_price,
-            "total": item.line_total
-        })
-    
-    # Render template
-    html_content = template.render(
-        store=store,
-        order=order,
-        items=items_data,
-        language=language
-    )
-    
-    # Generate PDF
-    if format == "thermal":
-        # Use narrow page size based on receipt_printer_width
-        page_size = get_thermal_page_size(store.receipt_printer_width)
-        pdf = HTML(string=html_content).write_pdf(page_size=page_size)
+def get_receipt(order: Order, language: str = "en", format: str = "text", printer_width: Optional[int] = None) -> str:
+    """Generate receipt in specified format."""
+    if format == "html":
+        return generate_receipt_html(order, language)
     else:
-        pdf = HTML(string=html_content).write_pdf()
-    
-    return pdf
+        # Plain text format (default) - optimized for receipt printers
+        printer_width_mm = printer_width or order.store.receipt_printer_width or 80
+        return generate_receipt_text(order, language, printer_width_mm)
 ```
 
 ### Refund/Void Workflow
