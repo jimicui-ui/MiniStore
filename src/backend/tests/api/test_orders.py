@@ -805,6 +805,82 @@ class TestOrderEndpoints:
         # Should either accept empty list or reject it
         assert response.status_code in [200, 400, 422]
     
+    async def test_add_order_items_success(self, async_client: AsyncClient, cashier_headers, db_session, test_store, test_product):
+        """Test successfully adding items to order (covers line 181 return statement)."""
+        from domain.models.order import Order
+        from decimal import Decimal
+        
+        order = Order(
+            store_id=test_store.id,
+            order_number="ORD-TEST-SUCCESS",
+            source="cashier",
+            order_type="walk-in",
+            status="New",
+            subtotal_amount=Decimal("50.00"),
+            total_amount=Decimal("50.00")
+        )
+        db_session.add(order)
+        db_session.commit()
+        db_session.refresh(order)
+        
+        response = await async_client.post(
+            f"/api/v1/orders/{order.id}/items",
+            headers=cashier_headers,
+            json=[
+                {
+                    "product_id": test_product.id,
+                    "quantity": 1,
+                    "options": []
+                }
+            ]
+        )
+        
+        assert response.status_code == 200
+        data = response.json()
+        assert "id" in data or "data" in data
+    
+    async def test_get_order_items_success(self, async_client: AsyncClient, cashier_headers, db_session, test_store, test_product):
+        """Test successfully getting order items (covers lines 218-220)."""
+        from domain.models.order import Order, OrderItem
+        from decimal import Decimal
+        
+        order = Order(
+            store_id=test_store.id,
+            order_number="ORD-TEST-ITEMS",
+            source="cashier",
+            order_type="walk-in",
+            status="New",
+            subtotal_amount=Decimal("50.00"),
+            total_amount=Decimal("50.00")
+        )
+        db_session.add(order)
+        db_session.flush()
+        
+        item = OrderItem(
+            store_id=test_store.id,
+            order_id=order.id,
+            product_id=test_product.id,
+            product_name_snapshot=test_product.name,
+            unit_price=test_product.base_price,
+            quantity=1,
+            line_subtotal=Decimal("10.00"),
+            line_total=Decimal("10.00"),
+            status="pending"
+        )
+        db_session.add(item)
+        db_session.commit()
+        db_session.refresh(order)
+        
+        response = await async_client.get(
+            f"/api/v1/orders/{order.id}/items",
+            headers=cashier_headers
+        )
+        
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        assert len(data) >= 1
+    
     async def test_create_order_unauthorized(self, async_client: AsyncClient, test_store, test_product):
         """Test creating order without authentication."""
         response = await async_client.post(
