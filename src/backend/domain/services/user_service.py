@@ -31,7 +31,9 @@ class UserService:
         limit: int = 20
     ) -> tuple[List[User], int]:
         """List users with filters and pagination."""
-        query = self.db.query(User)
+        from sqlalchemy.orm import joinedload
+        
+        query = self.db.query(User).options(joinedload(User.roles))
         
         if store_id:
             query = query.filter(User.store_id == store_id)

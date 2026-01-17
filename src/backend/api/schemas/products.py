@@ -36,6 +36,7 @@ class ProductResponse(BaseModel):
     id: int
     store_id: int
     category_id: Optional[int]
+    category_name: Optional[str] = None
     sku: Optional[str]
     name: str
     description: Optional[str]

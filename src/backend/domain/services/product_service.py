@@ -33,7 +33,9 @@ class ProductService:
         limit: int = 20
     ) -> tuple[List[Product], int]:
         """List products with filters and pagination."""
-        query = self.db.query(Product).filter(Product.store_id == store_id)
+        from sqlalchemy.orm import joinedload
+        
+        query = self.db.query(Product).options(joinedload(Product.category)).filter(Product.store_id == store_id)
         
         if category_id:
             query = query.filter(Product.category_id == category_id)

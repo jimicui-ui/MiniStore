@@ -1,0 +1,172 @@
+.product-options {
+  margin-top: 2rem;
+}
+
+.options-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+.options-header h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.info-message {
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--text-light);
+  background: var(--bg-secondary);
+  border-radius: 0.5rem;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.option-card {
+  padding: 1.5rem;
+}
+
+.option-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.option-info h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--text-color);
+}
+
+.option-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background: var(--bg-secondary);
+  color: var(--text-light);
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.option-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.values-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.value-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border-radius: 0.375rem;
+}
+
+.value-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.value-name {
+  font-weight: 500;
+  color: var(--text-color);
+}
+
+.value-price {
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.inactive-badge {
+  padding: 0.125rem 0.5rem;
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.value-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.no-values {
+  padding: 1rem;
+  text-align: center;
+  color: var(--text-light);
+  font-style: italic;
+}
+
+.option-form,
+.value-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.form-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--text-color);
+}
+
+.form-checkbox input[type="checkbox"] {
+  width: auto;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .option-header {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .option-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .value-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .value-actions {
+    width: 100%;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

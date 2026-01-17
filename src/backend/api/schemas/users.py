@@ -1,18 +1,29 @@
 """
 User and role schemas for request/response validation.
 """
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_validator
 from datetime import datetime
 from typing import Optional, List
+import re
 
 
 class UserCreate(BaseModel):
     """User create schema."""
     store_id: int
-    email: EmailStr
+    email: str = Field(..., description="User email address")
     display_name: str
     password: Optional[str] = None
     status: str = "active"
+    
+    @field_validator('email')
+    @classmethod
+    def validate_email(cls, v: str) -> str:
+        """Validate email format, allowing .local domains for development."""
+        # Basic email pattern that allows .local domains
+        email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+        if not re.match(email_pattern, v):
+            raise ValueError('Invalid email format')
+        return v.lower().strip()
 
 
 class UserUpdate(BaseModel):

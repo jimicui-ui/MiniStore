@@ -20,6 +20,18 @@ from domain.models.user import User
 router = APIRouter(prefix="/stores", tags=["stores"])
 
 
+@router.get("/", status_code=status.HTTP_200_OK)
+async def list_stores(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    """List all stores (admin only)."""
+    from domain.models.store import Store
+    stores = db.query(Store).all()
+    store_responses = [StoreResponse.model_validate(s) for s in stores]
+    return {"data": store_responses}
+
+
 @router.get("/{store_id}", status_code=status.HTTP_200_OK)
 async def get_store(
     store_id: int,
@@ -42,6 +54,9 @@ async def update_store(
 ):
     """Update store settings."""
     service = StoreService(db)
+    
+    # Always pass all fields - the service will handle None values for nullable fields
+    # This allows clearing fields by setting them to None
     store = service.update_store(
         store_id=store_id,
         name=store_update.name,
@@ -49,9 +64,10 @@ async def update_store(
         currency=store_update.currency,
         tax_rate=store_update.tax_rate,
         is_open=store_update.is_open,
-        address=store_update.address,
-        phone=store_update.phone,
-        email=store_update.email
+        address=store_update.address,  # Can be None to clear
+        phone=store_update.phone,  # Can be None to clear
+        email=store_update.email,  # Can be None to clear
+        receipt_printer_width=store_update.receipt_printer_width
     )
     store_response = StoreResponse.model_validate(store)
     return {"data": store_response}

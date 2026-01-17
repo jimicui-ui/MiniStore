@@ -44,6 +44,7 @@ class UserInfo(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     
     id: int
+    store_id: int
     email: str
     display_name: str
     roles: list[str]

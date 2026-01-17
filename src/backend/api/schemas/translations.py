@@ -3,7 +3,7 @@ Translation schemas for request/response validation.
 """
 from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 
 class ProductTranslationCreate(BaseModel):
@@ -101,11 +101,11 @@ class DiscountTranslationResponse(BaseModel):
 class StoreLanguagesUpdate(BaseModel):
     """Store languages configuration update schema."""
     default_language: str = Field(..., pattern="^(en|fr|zh)$")
-    supported_languages: Optional[str] = None
+    supported_languages: Optional[List[str]] = None
 
 
 class StoreLanguagesResponse(BaseModel):
     """Store languages configuration response schema."""
     default_language: str
-    supported_languages: Optional[str]
+    supported_languages: Optional[List[str]] = None
 

@@ -52,6 +52,7 @@ class AuthService:
             "token_type": "bearer",
             "user": {
                 "id": user.id,
+                "store_id": user.store_id,
                 "email": user.email,
                 "display_name": user.display_name,
                 "roles": [role.name for role in user.roles]

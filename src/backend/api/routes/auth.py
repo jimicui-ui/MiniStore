@@ -55,6 +55,7 @@ async def get_current_user_info(
     """Get current authenticated user information."""
     return {
         "id": current_user.id,
+        "store_id": current_user.store_id,
         "email": current_user.email,
         "display_name": current_user.display_name,
         "roles": [role.name for role in current_user.roles]

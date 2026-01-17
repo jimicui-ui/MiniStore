@@ -34,29 +34,44 @@ class StoreService:
         is_open: Optional[bool] = None,
         address: Optional[str] = None,
         phone: Optional[str] = None,
-        email: Optional[str] = None
+        email: Optional[str] = None,
+        receipt_printer_width: Optional[int] = None
     ) -> Store:
         """Update store settings."""
         store = self.get_store(store_id)
         
+        # Update non-nullable fields only if provided
         if name is not None:
-            store.name = name
+            name_str = str(name).strip()
+            if not name_str:
+                raise ValidationError("Store name cannot be empty")
+            store.name = name_str
         if timezone is not None:
-            store.timezone = timezone
+            timezone_str = str(timezone).strip()
+            if not timezone_str:
+                raise ValidationError("Timezone cannot be empty")
+            store.timezone = timezone_str
         if currency is not None:
-            store.currency = currency
+            currency_str = str(currency).strip()
+            if not currency_str or len(currency_str) != 3:
+                raise ValidationError("Currency must be exactly 3 characters")
+            store.currency = currency_str
         if tax_rate is not None:
             if tax_rate < 0 or tax_rate > 1:
                 raise ValidationError("Tax rate must be between 0 and 1")
             store.tax_rate = tax_rate
         if is_open is not None:
-            store.is_open = is_open
-        if address is not None:
-            store.address = address
-        if phone is not None:
-            store.phone = phone
-        if email is not None:
-            store.email = email
+            store.is_open = bool(is_open)
+        if receipt_printer_width is not None:
+            if receipt_printer_width < 58 or receipt_printer_width > 112:
+                raise ValidationError("Receipt printer width must be between 58 and 112 mm")
+            store.receipt_printer_width = receipt_printer_width
+        # For nullable fields (address, phone, email), always update them
+        # This allows setting them to None to clear the value
+        # The API route always passes these fields, so we can safely update them
+        store.address = address
+        store.phone = phone
+        store.email = email
         
         store.updated_at = datetime.now(dt_timezone.utc)
         self.db.commit()

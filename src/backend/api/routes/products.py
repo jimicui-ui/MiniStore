@@ -13,6 +13,7 @@ from api.schemas.products import (
     ProductOptionResponse
 )
 from domain.services.product_service import ProductService
+from domain.models.product import Product
 from utils.file_upload import validate_file, save_uploaded_file, generate_unique_filename, ALLOWED_IMAGE_TYPES, MAX_PRODUCT_IMAGE_SIZE
 from domain.models.user import User
 
@@ -57,7 +58,15 @@ async def list_products(
     )
     
     # Convert SQLAlchemy models to Pydantic schemas
-    product_responses = [ProductResponse.model_validate(p) for p in products]
+    product_responses = []
+    for p in products:
+        product_dict = ProductResponse.model_validate(p).model_dump()
+        # Add category_name if category is loaded
+        if p.category:
+            product_dict['category_name'] = p.category.name
+        else:
+            product_dict['category_name'] = None
+        product_responses.append(product_dict)
     
     return PaginatedResponse(data=product_responses, pagination=pagination)
 
@@ -70,10 +79,21 @@ async def get_product(
     current_user: User = Depends(get_current_user)
 ):
     """Get product details."""
+    from sqlalchemy.orm import joinedload
     service = ProductService(db)
-    product = service.get_product(product_id, language)
-    product_response = ProductResponse.model_validate(product)
-    return {"data": product_response}
+    # Load category relationship
+    product = db.query(Product).options(joinedload(Product.category)).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Product not found")
+    
+    product_dict = ProductResponse.model_validate(product).model_dump()
+    # Add category_name if category is loaded
+    if product.category:
+        product_dict['category_name'] = product.category.name
+    else:
+        product_dict['category_name'] = None
+    
+    return {"data": product_dict}
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED)

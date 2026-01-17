@@ -1,10 +1,10 @@
 """
 Store schemas for request/response validation.
 """
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator, PlainValidator
 from datetime import datetime, time
 from decimal import Decimal
-from typing import Optional, List
+from typing import Optional, List, Annotated
 
 
 class StoreResponse(BaseModel):
@@ -37,6 +37,12 @@ class StoreResponse(BaseModel):
 
 class StoreUpdate(BaseModel):
     """Store update schema."""
+    model_config = ConfigDict(
+        validate_assignment=True,
+        # Explicitly disable any automatic email validation
+        str_strip_whitespace=True,
+    )
+    
     name: Optional[str] = None
     timezone: Optional[str] = None
     currency: Optional[str] = None
@@ -44,7 +50,15 @@ class StoreUpdate(BaseModel):
     is_open: Optional[bool] = None
     address: Optional[str] = None
     phone: Optional[str] = None
-    email: Optional[EmailStr] = None
+    receipt_printer_width: Optional[int] = Field(None, ge=58, le=112, description="Receipt printer width in mm")
+    
+    # Use PlainValidator to completely bypass all email validation
+    # This ensures no automatic EmailStr validation is applied
+    email: Annotated[
+        Optional[str],
+        PlainValidator(lambda v: None if v is None or (isinstance(v, str) and v.strip() == '') else str(v).strip()),
+        Field(default=None, description="Store email address (allows .local domains)")
+    ]
 
 
 class StoreHoursUpdate(BaseModel):

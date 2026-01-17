@@ -55,6 +55,7 @@ async def list_users(
     )
     
     # Convert SQLAlchemy models to Pydantic schemas
+    # Roles should be loaded via joinedload in the service
     user_responses = [UserResponse.model_validate(u) for u in users]
     
     return PaginatedResponse(data=user_responses, pagination=pagination)

@@ -1,6 +1,7 @@
 """
 Translation management API routes.
 """
+import json
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
@@ -205,7 +206,7 @@ async def create_or_update_discount_translation(
 
 
 # Store Languages Configuration
-@router.get("/stores/{store_id}/languages", response_model=StoreLanguagesResponse, status_code=status.HTTP_200_OK)
+@router.get("/stores/{store_id}/languages", status_code=status.HTTP_200_OK)
 async def get_store_languages(
     store_id: int,
     db: Session = Depends(get_db),
@@ -216,13 +217,28 @@ async def get_store_languages(
     if not store:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Store not found")
     
-    return StoreLanguagesResponse(
-        default_language=store.default_language,
-        supported_languages=store.supported_languages
-    )
+    # Parse supported_languages if it's a string (JSON array or comma-separated)
+    supported_languages_list = []
+    if store.supported_languages:
+        if isinstance(store.supported_languages, str):
+            # Try to parse as JSON first
+            try:
+                supported_languages_list = json.loads(store.supported_languages)
+            except (json.JSONDecodeError, TypeError):
+                # If not JSON, try comma-separated
+                supported_languages_list = [lang.strip() for lang in store.supported_languages.split(',') if lang.strip()]
+        else:
+            supported_languages_list = store.supported_languages
+    
+    return {
+        "data": {
+            "default_language": store.default_language,
+            "supported_languages": supported_languages_list if supported_languages_list else [store.default_language]
+        }
+    }
 
 
-@router.put("/stores/{store_id}/languages", response_model=StoreLanguagesResponse, status_code=status.HTTP_200_OK)
+@router.put("/stores/{store_id}/languages", status_code=status.HTTP_200_OK)
 async def update_store_languages(
     store_id: int,
     languages_data: StoreLanguagesUpdate,
@@ -236,13 +252,32 @@ async def update_store_languages(
     
     store.default_language = languages_data.default_language
     if languages_data.supported_languages is not None:
-        store.supported_languages = languages_data.supported_languages
+        # Convert list to JSON string if it's a list
+        if isinstance(languages_data.supported_languages, list):
+            store.supported_languages = json.dumps(languages_data.supported_languages)
+        else:
+            store.supported_languages = languages_data.supported_languages
     
     db.commit()
     db.refresh(store)
     
-    return StoreLanguagesResponse(
-        default_language=store.default_language,
-        supported_languages=store.supported_languages
-    )
+    # Parse supported_languages if it's a string (JSON array or comma-separated)
+    supported_languages_list = []
+    if store.supported_languages:
+        if isinstance(store.supported_languages, str):
+            # Try to parse as JSON first
+            try:
+                supported_languages_list = json.loads(store.supported_languages)
+            except (json.JSONDecodeError, TypeError):
+                # If not JSON, try comma-separated
+                supported_languages_list = [lang.strip() for lang in store.supported_languages.split(',') if lang.strip()]
+        else:
+            supported_languages_list = store.supported_languages
+    
+    return {
+        "data": {
+            "default_language": store.default_language,
+            "supported_languages": supported_languages_list if supported_languages_list else [store.default_language]
+        }
+    }
 
