@@ -42,6 +42,8 @@ async def list_payments(
     order_id: Optional[int] = Query(None),
     store_id: Optional[int] = Query(None),
     status: Optional[str] = Query(None),
+    payment_method: Optional[str] = Query(None),
+    search: Optional[str] = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -50,7 +52,9 @@ async def list_payments(
     payments = service.list_payments(
         order_id=order_id,
         store_id=store_id,
-        status=status
+        status=status,
+        method=payment_method,
+        search=search
     )
     payment_responses = [PaymentResponse.model_validate(p) for p in payments]
     return {"data": payment_responses}

@@ -16,6 +16,9 @@ class InventoryItemResponse(BaseModel):
     on_hand_qty: int
     reserved_qty: int
     reorder_level: Optional[int]
+    product_name: Optional[str] = None
+    current_quantity: Optional[int] = None  # Alias for on_hand_qty
+    unit_cost: Optional[float] = None
 
 
 class InventoryItemUpdate(BaseModel):
@@ -26,8 +29,10 @@ class InventoryItemUpdate(BaseModel):
 
 class InventoryAdjustmentRequest(BaseModel):
     """Inventory adjustment request schema."""
-    quantity_delta: int
+    quantity_delta: Optional[int] = None
+    quantity_change: Optional[int] = None  # Alias for quantity_delta
     reason: Optional[str] = None
+    movement_type: Optional[str] = None
 
 
 class InventoryMovementResponse(BaseModel):

@@ -19,17 +19,44 @@ from domain.models.user import User
 router = APIRouter(prefix="/inventory", tags=["inventory"])
 
 
-@router.get("/items", response_model=List[InventoryItemResponse], status_code=status.HTTP_200_OK)
+@router.get("/items", status_code=status.HTTP_200_OK)
 async def list_inventory_items(
     store_id: Optional[int] = Query(None),
     product_id: Optional[int] = Query(None),
+    low_stock: Optional[bool] = Query(None),
+    search: Optional[str] = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_admin)
 ):
     """List inventory items with filters."""
-    service = InventoryService(db)
-    items = service.list_inventory_items(store_id=store_id, product_id=product_id)
-    return items
+    from sqlalchemy.orm import joinedload
+    from domain.models.inventory import InventoryItem
+    from domain.models.product import Product
+    
+    query = db.query(InventoryItem).options(joinedload(InventoryItem.product))
+    
+    if store_id:
+        query = query.filter(InventoryItem.store_id == store_id)
+    if product_id:
+        query = query.filter(InventoryItem.product_id == product_id)
+    if low_stock:
+        query = query.filter(InventoryItem.on_hand_qty <= InventoryItem.reorder_level)
+    if search:
+        query = query.join(Product).filter(Product.name.ilike(f"%{search}%"))
+    
+    items = query.all()
+    
+    # Convert to response format with product information
+    item_responses = []
+    for item in items:
+        item_dict = InventoryItemResponse.model_validate(item).model_dump()
+        item_dict['current_quantity'] = item.on_hand_qty
+        if item.product:
+            item_dict['product_name'] = item.product.name
+            item_dict['unit_cost'] = float(item.product.base_price) if item.product.base_price else None
+        item_responses.append(item_dict)
+    
+    return item_responses
 
 
 @router.get("/items/{item_id}", response_model=InventoryItemResponse, status_code=status.HTTP_200_OK)
@@ -70,10 +97,16 @@ async def adjust_inventory(
 ):
     """Record inventory adjustment (movement)."""
     service = InventoryService(db)
+    # Support both quantity_delta and quantity_change
+    quantity_delta = adjustment.quantity_delta if adjustment.quantity_delta is not None else adjustment.quantity_change
+    if quantity_delta is None:
+        from fastapi import HTTPException, status
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="quantity_delta or quantity_change is required")
+    
     movement = service.adjust_inventory(
         item_id=item_id,
-        quantity_delta=adjustment.quantity_delta,
-        reason=adjustment.reason,
+        quantity_delta=quantity_delta,
+        reason=adjustment.reason or 'Manual adjustment',
         user_id=current_user.id
     )
     return movement

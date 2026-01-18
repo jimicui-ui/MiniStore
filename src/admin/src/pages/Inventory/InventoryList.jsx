@@ -45,7 +45,9 @@ const InventoryList = () => {
       if (filters.search) params.search = filters.search;
 
       const response = await inventoryService.listInventory(params);
-      setInventory(response.data || []);
+      // API interceptor already returns response.data, so response is the data array
+      // Backend returns List[InventoryItemResponse] directly (not wrapped in data)
+      setInventory(Array.isArray(response) ? response : []);
     } catch (error) {
       console.error('Error loading inventory:', error);
       showError('Failed to load inventory');

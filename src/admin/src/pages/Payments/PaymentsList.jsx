@@ -45,7 +45,9 @@ const PaymentsList = () => {
       if (filters.search) params.search = filters.search;
 
       const response = await paymentService.getPaymentHistory(params);
-      setPayments(response.data || []);
+      // API interceptor already returns response.data, so response is the data object
+      // Backend returns {data: [...], pagination: {...}} or {data: [...]}
+      setPayments(Array.isArray(response) ? response : (response.data || []));
     } catch (error) {
       console.error('Error loading payments:', error);
       showError('Failed to load payments');

@@ -1,9 +1,18 @@
 import apiClient from './api';
 
 export const inventoryService = {
+  listInventory: async (params) => {
+    const response = await apiClient.get('/inventory/items', { params });
+    // Backend returns List[InventoryItemResponse] directly (not wrapped)
+    // API interceptor returns response.data, but if backend returns array directly,
+    // response.data is the array itself
+    return Array.isArray(response) ? response : [];
+  },
+  
   listInventoryItems: async (params) => {
     const response = await apiClient.get('/inventory/items', { params });
-    return response;
+    // Backend returns List[InventoryItemResponse] directly (not wrapped)
+    return Array.isArray(response) ? response : [];
   },
 
   getInventoryItem: async (itemId) => {

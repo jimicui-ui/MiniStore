@@ -74,7 +74,9 @@ class PaymentService:
         self,
         order_id: Optional[int] = None,
         store_id: Optional[int] = None,
-        status: Optional[str] = None
+        status: Optional[str] = None,
+        method: Optional[str] = None,
+        search: Optional[str] = None
     ) -> list[Payment]:
         """List payments with filters."""
         query = self.db.query(Payment)
@@ -85,6 +87,16 @@ class PaymentService:
             query = query.filter(Payment.store_id == store_id)
         if status:
             query = query.filter(Payment.status == status)
+        if method:
+            query = query.filter(Payment.method == method)
+        if search:
+            # Search by order_id (convert search string to int if possible)
+            try:
+                order_id_search = int(search)
+                query = query.filter(Payment.order_id == order_id_search)
+            except ValueError:
+                # If search is not a number, search in reference field
+                query = query.filter(Payment.reference.ilike(f"%{search}%"))
         
         return query.order_by(Payment.created_at.desc()).all()
     
