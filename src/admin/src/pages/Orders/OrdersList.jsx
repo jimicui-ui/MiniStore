@@ -171,50 +171,60 @@ const OrdersList = () => {
 
       <Card className="orders-list-card">
         <div className="filters-section">
-          <Input
-            placeholder="Search order #, customer…"
-            value={filters.search}
-            onChange={(e) => handleFilterChange('search', e.target.value)}
-            className="search-input"
-          />
-          <Select
-            placeholder="All Status"
-            value={filters.status}
-            onChange={(e) => handleFilterChange('status', e.target.value)}
-            options={[
-              { value: '', label: 'All Status' },
-              { value: ORDER_STATUS.NEW, label: ORDER_STATUS.NEW },
-              { value: ORDER_STATUS.PREPARING, label: ORDER_STATUS.PREPARING },
-              { value: ORDER_STATUS.PENDING_FOR_BILL, label: ORDER_STATUS.PENDING_FOR_BILL },
-              { value: ORDER_STATUS.PAID, label: ORDER_STATUS.PAID },
-              { value: ORDER_STATUS.COMPLETED, label: ORDER_STATUS.COMPLETED },
-              { value: ORDER_STATUS.CANCELLED, label: ORDER_STATUS.CANCELLED },
-              { value: ORDER_STATUS.DONE, label: ORDER_STATUS.DONE },
-            ]}
-          />
-          <Select
-            placeholder="All Types"
-            value={filters.order_type}
-            onChange={(e) => handleFilterChange('order_type', e.target.value)}
-            options={[
-              { value: '', label: 'All Types' },
-              { value: ORDER_TYPE.DINE_IN, label: 'Dine-in' },
-              { value: ORDER_TYPE.TAKEAWAY, label: 'Takeaway' },
-              { value: ORDER_TYPE.WALK_IN, label: 'Walk-in' },
-            ]}
-          />
-          <Input
-            type="date"
-            placeholder="From Date"
-            value={filters.date_from}
-            onChange={(e) => handleFilterChange('date_from', e.target.value)}
-          />
-          <Input
-            type="date"
-            placeholder="To Date"
-            value={filters.date_to}
-            onChange={(e) => handleFilterChange('date_to', e.target.value)}
-          />
+          <div className="filter-search">
+            <Input
+              placeholder="Search order #, customer…"
+              value={filters.search}
+              onChange={(e) => handleFilterChange('search', e.target.value)}
+            />
+          </div>
+          <div className="filter-select">
+            <Select
+              placeholder="All Status"
+              value={filters.status}
+              onChange={(e) => handleFilterChange('status', e.target.value)}
+              options={[
+                { value: '', label: 'All Status' },
+                { value: ORDER_STATUS.NEW, label: ORDER_STATUS.NEW },
+                { value: ORDER_STATUS.PREPARING, label: ORDER_STATUS.PREPARING },
+                { value: ORDER_STATUS.PENDING_FOR_BILL, label: ORDER_STATUS.PENDING_FOR_BILL },
+                { value: ORDER_STATUS.PAID, label: ORDER_STATUS.PAID },
+                { value: ORDER_STATUS.COMPLETED, label: ORDER_STATUS.COMPLETED },
+                { value: ORDER_STATUS.CANCELLED, label: ORDER_STATUS.CANCELLED },
+                { value: ORDER_STATUS.DONE, label: ORDER_STATUS.DONE },
+              ]}
+            />
+          </div>
+          <div className="filter-select">
+            <Select
+              placeholder="All Types"
+              value={filters.order_type}
+              onChange={(e) => handleFilterChange('order_type', e.target.value)}
+              options={[
+                { value: '', label: 'All Types' },
+                { value: ORDER_TYPE.DINE_IN, label: 'Dine-in' },
+                { value: ORDER_TYPE.TAKEAWAY, label: 'Takeaway' },
+                { value: ORDER_TYPE.WALK_IN, label: 'Walk-in' },
+              ]}
+            />
+          </div>
+          <div className="filter-daterange">
+            <Input
+              type="date"
+              placeholder="From"
+              value={filters.date_from}
+              onChange={(e) => handleFilterChange('date_from', e.target.value)}
+              aria-label="From date"
+            />
+            <span className="daterange-sep">–</span>
+            <Input
+              type="date"
+              placeholder="To"
+              value={filters.date_to}
+              onChange={(e) => handleFilterChange('date_to', e.target.value)}
+              aria-label="To date"
+            />
+          </div>
         </div>
 
         {loading ? (
