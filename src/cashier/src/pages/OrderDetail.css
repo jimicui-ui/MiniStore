@@ -2,7 +2,14 @@
 .order-detail-header { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 .btn-back { background: none; border: none; color: var(--primary-color, #2563eb); cursor: pointer; font-size: 0.875rem; }
 .order-detail-header h1 { font-size: 1.125rem; font-weight: 600; }
-.order-detail-status { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #f3f4f6; }
+.order-detail-status { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #f3f4f6; color: #4b5563; }
+/* Status-specific colors: New, Preparing, Pending for Bill, Paid, Completed, Cancelled */
+.order-detail-status.status-new { background: #dbeafe; color: #1e40af; }
+.order-detail-status.status-preparing { background: #fef3c7; color: #92400e; }
+.order-detail-status.status-pending-for-bill { background: #fce7f3; color: #9f1239; }
+.order-detail-status.status-paid { background: #ccfbf1; color: #0f766e; }
+.order-detail-status.status-completed { background: #d1fae5; color: #065f46; }
+.order-detail-status.status-cancelled { background: #fee2e2; color: #991b1b; }
 .order-detail-meta { font-size: 0.8125rem; color: #6b7280; margin-bottom: 0.5rem; }
 .order-detail-meta > span { margin-right: 0.25rem; }
 .order-detail-meta-line { margin-top: 0.25rem; }

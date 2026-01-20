@@ -93,8 +93,8 @@
 }
 
 .badge-paid {
-  background: #d1fae5;
-  color: #065f46;
+  background: #ccfbf1;
+  color: #0f766e;
 }
 
 .badge-completed {
@@ -105,6 +105,11 @@
 .badge-cancelled {
   background: #fee2e2;
   color: #991b1b;
+}
+
+.badge-default {
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 .pagination {

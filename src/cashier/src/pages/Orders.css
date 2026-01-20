@@ -12,7 +12,13 @@
 .order-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
 .order-num { font-weight: 600; font-size: 0.9375rem; }
 .order-status { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #f3f4f6; color: #4b5563; }
-.order-card.pending-bill .order-status { background: #fef3c7; color: #92400e; }
+/* Status-specific colors: New, Preparing, Pending for Bill, Paid, Completed, Cancelled */
+.order-status.status-new { background: #dbeafe; color: #1e40af; }
+.order-status.status-preparing { background: #fef3c7; color: #92400e; }
+.order-status.status-pending-for-bill { background: #fce7f3; color: #9f1239; }
+.order-status.status-paid { background: #ccfbf1; color: #0f766e; }
+.order-status.status-completed { background: #d1fae5; color: #065f46; }
+.order-status.status-cancelled { background: #fee2e2; color: #991b1b; }
 .order-card-meta { display: flex; justify-content: space-between; font-size: 0.8125rem; color: #6b7280; }
 .order-card-customer { font-size: 0.8125rem; color: #4b5563; margin-top: 0.25rem; }
 
