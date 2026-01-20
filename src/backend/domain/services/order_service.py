@@ -194,7 +194,11 @@ class OrderService:
         limit: int = 20,
         include_items: bool = False
     ) -> tuple[List[Order], int]:
-        """List orders with filters and pagination."""
+        """List orders with filters and pagination.
+        created_at is stored in UTC. from_date/to_date are interpreted in the store's
+        timezone: start of day 00:00:00 and end of day 23:59:59.999999 in store TZ
+        are converted to UTC for filtering.
+        """
         from datetime import datetime, time
         from sqlalchemy import or_
         from sqlalchemy.orm import joinedload
@@ -211,18 +215,36 @@ class OrderService:
             query = query.filter(Order.status == status)
         if order_type:
             query = query.filter(Order.order_type == order_type)
+
+        store = None
+        if store_id and (from_date or to_date):
+            store = self.db.query(Store).filter(Store.id == store_id).first()
+
         if from_date:
-            try:
-                d = datetime.strptime(from_date, "%Y-%m-%d").date()
-                query = query.filter(Order.created_at >= datetime.combine(d, time.min))
-            except ValueError:
-                pass
+            d = self._parse_date_only(from_date)
+            if d is not None:
+                if store:
+                    # Start of day 00:00:00 in store TZ -> UTC (created_at is UTC)
+                    store_tz = tz(store.timezone)
+                    start_local = store_tz.localize(datetime.combine(d, time.min))
+                    start_utc = start_local.astimezone(timezone.utc)
+                    start_naive = start_utc.replace(tzinfo=None)
+                    query = query.filter(Order.created_at >= start_naive)
+                else:
+                    query = query.filter(Order.created_at >= datetime.combine(d, time.min))
         if to_date:
-            try:
-                d = datetime.strptime(to_date, "%Y-%m-%d").date()
-                query = query.filter(Order.created_at <= datetime.combine(d, time.max))
-            except ValueError:
-                pass
+            d = self._parse_date_only(to_date)
+            if d is not None:
+                if store:
+                    # End of day 23:59:59.999999 in store TZ -> UTC
+                    store_tz = tz(store.timezone)
+                    end_local = store_tz.localize(datetime.combine(d, time.max))
+                    end_utc = end_local.astimezone(timezone.utc)
+                    end_naive = end_utc.replace(tzinfo=None)
+                    query = query.filter(Order.created_at <= end_naive)
+                else:
+                    query = query.filter(Order.created_at <= datetime.combine(d, time.max))
+
         if search and search.strip():
             s = f"%{search.strip()}%"
             query = query.filter(
@@ -515,6 +537,21 @@ class OrderService:
         self.db.refresh(order)
         return order
     
+    @staticmethod
+    def _parse_date_only(value: Optional[str]):
+        """Parse YYYY-MM-DD from a string. Accepts 'YYYY-MM-DD' or 'YYYY-MM-DD HH:MM:SS' etc. Returns date or None."""
+        if not value or not str(value).strip():
+            return None
+        s = str(value).strip()
+        for part in [s, s[:10] if len(s) >= 10 else None]:
+            if not part:
+                continue
+            try:
+                return datetime.strptime(part, "%Y-%m-%d").date()
+            except ValueError:
+                continue
+        return None
+
     def _validate_order_type(
         self,
         order_type: str,

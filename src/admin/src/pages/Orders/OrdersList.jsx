@@ -13,7 +13,14 @@ import Loading from '../../components/common/Loading';
 import Card from '../../components/common/Card';
 import './OrdersList.css';
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+// Local date (YYYY-MM-DD) so "today" matches the user's calendar; backend uses store TZ for the range
+const todayStr = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
 
 const OrdersList = () => {
   const { user } = useAuth();
@@ -53,8 +60,9 @@ const OrdersList = () => {
       if (filters.status) params.status = filters.status;
       if (filters.order_type) params.order_type = filters.order_type;
       if (filters.search) params.search = filters.search;
-      if (filters.date_from) params.from = filters.date_from;
-      if (filters.date_to) params.to = filters.date_to;
+      // Start of day 00:00:00 and end of day 23:59:59 in store TZ so the search covers the whole day
+      if (filters.date_from) params.date_from = filters.date_from;
+      if (filters.date_to) params.date_to = filters.date_to;
 
       const response = await orderService.listOrders(params);
       setOrders(response.data || []);

@@ -8,7 +8,14 @@ import './Orders.css';
 
 const STATUSES = ['', 'New', 'Preparing', 'Pending for Bill', 'Paid', 'Completed', 'Cancelled'];
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+// Local date (YYYY-MM-DD) so "today" matches the user's calendar; backend uses store TZ for the range
+const todayStr = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
 
 const Orders = () => {
   const { user } = useAuth();
@@ -20,8 +27,8 @@ const Orders = () => {
   const [pagination, setPagination] = useState({});
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState('');
-  const [from, setFrom] = useState(todayStr);
-  const [to, setTo] = useState(todayStr);
+  const [from, setFrom] = useState(todayStr());
+  const [to, setTo] = useState(todayStr());
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -35,8 +42,9 @@ const Orders = () => {
     setLoading(true);
     try {
       const params = { store_id: storeId, status: status || undefined, page, limit: 20 };
-      if (from) params.from = from;
-      if (to) params.to = to;
+      // Start of day 00:00:00 and end of day 23:59:59 in store TZ so the search covers the whole day
+      if (from) params.date_from = from;
+      if (to) params.date_to = to;
       if (search && search.trim()) params.search = search.trim();
       const res = await orderService.list(params);
       setList(Array.isArray(res) ? res : (res?.data ?? []));
