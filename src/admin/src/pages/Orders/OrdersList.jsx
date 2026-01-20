@@ -13,6 +13,8 @@ import Loading from '../../components/common/Loading';
 import Card from '../../components/common/Card';
 import './OrdersList.css';
 
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
 const OrdersList = () => {
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
@@ -25,8 +27,8 @@ const OrdersList = () => {
     status: '',
     order_type: '',
     search: '',
-    date_from: '',
-    date_to: '',
+    date_from: todayStr(),
+    date_to: todayStr(),
   });
   const [pagination, setPagination] = useState({
     page: 1,
@@ -51,8 +53,8 @@ const OrdersList = () => {
       if (filters.status) params.status = filters.status;
       if (filters.order_type) params.order_type = filters.order_type;
       if (filters.search) params.search = filters.search;
-      if (filters.date_from) params.date_from = filters.date_from;
-      if (filters.date_to) params.date_to = filters.date_to;
+      if (filters.date_from) params.from = filters.date_from;
+      if (filters.date_to) params.to = filters.date_to;
 
       const response = await orderService.listOrders(params);
       setOrders(response.data || []);
@@ -158,10 +160,10 @@ const OrdersList = () => {
         <h1 className="page-title">Orders</h1>
       </div>
 
-      <Card>
+      <Card className="orders-list-card">
         <div className="filters-section">
           <Input
-            placeholder="Search by order number, customer..."
+            placeholder="Search order #, customer…"
             value={filters.search}
             onChange={(e) => handleFilterChange('search', e.target.value)}
             className="search-input"

@@ -73,16 +73,33 @@ class DiscountService:
     def list_discounts(
         self,
         store_id: Optional[int] = None,
-        is_active: Optional[bool] = None
+        is_active: Optional[bool] = None,
+        from_date: Optional[str] = None,
+        to_date: Optional[str] = None
     ) -> List[Discount]:
-        """List discounts with filters."""
+        """List discounts with filters. from_date/to_date (YYYY-MM-DD): include discounts overlapping the range."""
+        from datetime import time
+        from sqlalchemy import or_
+
         query = self.db.query(Discount)
-        
+
         if store_id:
             query = query.filter(Discount.store_id == store_id)
         if is_active is not None:
             query = query.filter(Discount.is_active == is_active)
-        
+        if from_date:
+            try:
+                d = datetime.strptime(from_date, "%Y-%m-%d").date()
+                query = query.filter(or_(Discount.end_at.is_(None), Discount.end_at >= datetime.combine(d, time.min)))
+            except ValueError:
+                pass
+        if to_date:
+            try:
+                d = datetime.strptime(to_date, "%Y-%m-%d").date()
+                query = query.filter(or_(Discount.start_at.is_(None), Discount.start_at <= datetime.combine(d, time.max)))
+            except ValueError:
+                pass
+
         return query.order_by(Discount.created_at.desc()).all()
     
     def update_discount(

@@ -22,6 +22,7 @@ class Order(Base):
     customer_phone = Column(String(50), nullable=True)
     customer_email = Column(String(255), nullable=True)
     notes = Column(Text, nullable=True)
+    discount_id = Column(Integer, ForeignKey("discounts.id", ondelete="NO ACTION"), nullable=True, index=True)
     subtotal_amount = Column(Numeric(10, 2), nullable=False)
     discount_amount = Column(Numeric(10, 2), nullable=False, default=0.00)
     tax_amount = Column(Numeric(10, 2), nullable=False, default=0.00)

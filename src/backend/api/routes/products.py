@@ -10,10 +10,10 @@ from api.schemas.products import (
     ProductCreate,
     ProductUpdate,
     ProductResponse,
-    ProductOptionResponse
 )
+from api.schemas.product_options import ProductOptionWithValuesResponse, ProductOptionValueResponse
 from domain.services.product_service import ProductService
-from domain.models.product import Product
+from domain.models.product import Product, ProductOption
 from utils.file_upload import validate_file, save_uploaded_file, generate_unique_filename, ALLOWED_IMAGE_TYPES, MAX_PRODUCT_IMAGE_SIZE
 from domain.models.user import User
 
@@ -27,6 +27,7 @@ async def list_products(
     is_active: Optional[bool] = Query(None),
     search: Optional[str] = Query(None),
     language: Optional[str] = Query(None),
+    include_inventory: bool = Query(False, description="Include on_hand_qty and in_stock (§5.1.2)"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -40,13 +41,14 @@ async def list_products(
         is_active=is_active,
         search=search,
         language=language,
+        include_inventory=include_inventory,
         page=page,
         limit=limit
     )
-    
+
     # Return with pagination metadata
     from api.schemas.common import PaginatedResponse, PaginationMeta
-    
+
     total_pages = (total + limit - 1) // limit if limit > 0 else 0
     pagination = PaginationMeta(
         page=page,
@@ -56,18 +58,21 @@ async def list_products(
         has_next=page < total_pages,
         has_prev=page > 1
     )
-    
+
     # Convert SQLAlchemy models to Pydantic schemas
     product_responses = []
     for p in products:
         product_dict = ProductResponse.model_validate(p).model_dump()
-        # Add category_name if category is loaded
         if p.category:
             product_dict['category_name'] = p.category.name
         else:
             product_dict['category_name'] = None
+        if include_inventory:
+            inv = getattr(p, 'inventory_item', None)
+            product_dict['on_hand_qty'] = inv.on_hand_qty if inv else None
+            product_dict['in_stock'] = (inv.on_hand_qty > 0) if inv else True
         product_responses.append(product_dict)
-    
+
     return PaginatedResponse(data=product_responses, pagination=pagination)
 
 
@@ -204,17 +209,29 @@ async def delete_product_image(
     return None
 
 
-@router.get("/{product_id}/options", response_model=List[ProductOptionResponse], status_code=status.HTTP_200_OK)
+@router.get("/{product_id}/options", response_model=List[ProductOptionWithValuesResponse], status_code=status.HTTP_200_OK)
 async def get_product_options(
     product_id: int,
     language: Optional[str] = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """Get product options/modifiers."""
-    service = ProductService(db)
-    options = service.get_product_options(product_id)
-    return options
+    """Get product options/modifiers with values for cashier/order UIs."""
+    from sqlalchemy.orm import joinedload
+
+    opts = (
+        db.query(ProductOption)
+        .filter(ProductOption.product_id == product_id)
+        .options(joinedload(ProductOption.values))
+        .order_by(ProductOption.sort_order)
+        .all()
+    )
+    out = []
+    for o in opts:
+        d = ProductOptionWithValuesResponse.model_validate(o).model_dump()
+        d["values"] = [ProductOptionValueResponse.model_validate(v).model_dump() for v in sorted(o.values, key=lambda x: x.sort_order) if v.is_active]
+        out.append(ProductOptionWithValuesResponse(**d))
+    return out
 
 
 @router.post("/{product_id}/options", status_code=status.HTTP_201_CREATED)

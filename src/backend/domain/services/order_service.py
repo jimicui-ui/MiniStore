@@ -128,6 +128,7 @@ class OrderService:
             customer_phone=customer_phone,
             customer_email=customer_email,
             notes=notes,
+            discount_id=discount_id,
             subtotal_amount=subtotal,
             discount_amount=discount_amount,
             tax_amount=tax_amount,
@@ -184,23 +185,62 @@ class OrderService:
         self,
         store_id: Optional[int] = None,
         status: Optional[str] = None,
+        status_in: Optional[str] = None,
         order_type: Optional[str] = None,
+        from_date: Optional[str] = None,
+        to_date: Optional[str] = None,
+        search: Optional[str] = None,
         page: int = 1,
-        limit: int = 20
+        limit: int = 20,
+        include_items: bool = False
     ) -> tuple[List[Order], int]:
         """List orders with filters and pagination."""
+        from datetime import datetime, time
+        from sqlalchemy import or_
+        from sqlalchemy.orm import joinedload
+
         query = self.db.query(Order)
-        
+
         if store_id:
             query = query.filter(Order.store_id == store_id)
-        if status:
+        if status_in and status_in.strip():
+            status_list = [s.strip() for s in status_in.split(",") if s.strip()]
+            if status_list:
+                query = query.filter(Order.status.in_(status_list))
+        elif status:
             query = query.filter(Order.status == status)
         if order_type:
             query = query.filter(Order.order_type == order_type)
-        
+        if from_date:
+            try:
+                d = datetime.strptime(from_date, "%Y-%m-%d").date()
+                query = query.filter(Order.created_at >= datetime.combine(d, time.min))
+            except ValueError:
+                pass
+        if to_date:
+            try:
+                d = datetime.strptime(to_date, "%Y-%m-%d").date()
+                query = query.filter(Order.created_at <= datetime.combine(d, time.max))
+            except ValueError:
+                pass
+        if search and search.strip():
+            s = f"%{search.strip()}%"
+            query = query.filter(
+                or_(
+                    Order.order_number.like(s),
+                    Order.customer_name.like(s),
+                    Order.customer_phone.like(s),
+                    Order.customer_email.like(s),
+                )
+            )
+
+        if include_items:
+            query = query.options(
+                joinedload(Order.items).joinedload(OrderItem.options)
+            )
         total = query.count()
         orders = query.order_by(Order.created_at.desc()).offset((page - 1) * limit).limit(limit).all()
-        
+
         return orders, total
     
     def update_order(
@@ -209,7 +249,8 @@ class OrderService:
         customer_name: Optional[str] = None,
         customer_phone: Optional[str] = None,
         customer_email: Optional[str] = None,
-        notes: Optional[str] = None
+        notes: Optional[str] = None,
+        discount_id: Optional[int] = None
     ) -> Order:
         """Update order information (only when status allows)."""
         order = self.get_order(order_id)
@@ -227,6 +268,20 @@ class OrderService:
         if notes is not None:
             order.notes = notes
         
+        # Apply or remove discount when discount_id is provided (None = remove, int = apply)
+        if discount_id is not None:
+            from domain.services.discount_service import DiscountService
+            discount_service = DiscountService(self.db)
+            product_ids = [i.product_id for i in order.items]
+            discount = discount_service.validate_discount(discount_id, product_ids, order.store_id)
+            order.discount_id = discount_id
+            order.discount_amount = discount_service.calculate_discount_amount(discount, order.subtotal_amount)
+            self._recalculate_order_totals(order)
+        else:
+            order.discount_id = None
+            order.discount_amount = Decimal("0.00")
+            self._recalculate_order_totals(order)
+        
         self.db.commit()
         self.db.refresh(order)
         return order
@@ -243,11 +298,12 @@ class OrderService:
         if order.status in ["Paid", "Completed", "Cancelled"]:
             raise BusinessRuleError(f"Cannot change status from {order.status}")
         
-        # Validate status transitions
+        # Validate status transitions. Allow flexible moves between New/Preparing/Pending for Bill
+        # for cashier workflows (e.g. Pending Orders page); Paid/Completed/Cancelled remain constrained.
         valid_transitions = {
-            "New": ["Preparing", "Cancelled"],
-            "Preparing": ["Pending for Bill", "Cancelled"],
-            "Pending for Bill": ["Paid", "Cancelled"],
+            "New": ["Preparing", "Pending for Bill", "Cancelled"],
+            "Preparing": ["New", "Pending for Bill", "Cancelled"],
+            "Pending for Bill": ["New", "Preparing", "Paid", "Cancelled"],
             "Paid": ["Completed"],
             "Completed": [],  # Terminal state
             "Cancelled": []  # Terminal state
@@ -376,7 +432,50 @@ class OrderService:
         self.db.commit()
         self.db.refresh(order)
         return order
-    
+
+    def replace_order_item_options(self, order_item: OrderItem, new_options: list) -> None:
+        """Replace order item options and recalc totals (§4.1.4). Modifies in place; caller commits."""
+        from sqlalchemy.orm import joinedload
+
+        order = order_item.order
+        if order.status in ["Paid", "Completed", "Cancelled"]:
+            raise BusinessRuleError(f"Cannot modify item in order with status: {order.status}")
+
+        product = self.db.query(Product).filter(Product.id == order_item.product_id).options(
+            joinedload(Product.options).joinedload(ProductOption.values)
+        ).first()
+        if not product:
+            raise NotFoundError("Product", order_item.product_id)
+
+        product_options = {}
+        for opt in product.options:
+            product_options[opt.id] = {
+                "values": {
+                    v.id: {"option_name": opt.name, "value_name": v.name, "price_delta": v.price_delta}
+                    for v in opt.values if v.is_active
+                }
+            }
+
+        opts = [{"option_id": o.option_id, "value_id": o.value_id, "quantity": (o.quantity if o.quantity is not None else 1)} for o in new_options]
+        self._validate_product_options(product.id, opts, product)
+        calc = self._calculate_order_item(product, order_item.quantity, opts, product_options)
+
+        self.db.query(OrderItemOption).filter(OrderItemOption.order_item_id == order_item.id).delete()
+        for o in opts:
+            vd = product_options[o["option_id"]]["values"][o["value_id"]]
+            self.db.add(OrderItemOption(
+                store_id=order_item.store_id,
+                order_item_id=order_item.id,
+                option_name_snapshot=vd["option_name"],
+                value_name_snapshot=vd["value_name"],
+                price_delta=vd["price_delta"],
+                quantity=o["quantity"]
+            ))
+
+        order_item.unit_price = calc["unit_price"]
+        order_item.line_subtotal = calc["line_subtotal"]
+        self._recalculate_order_totals(order)
+
     def update_item_status(
         self,
         order_id: int,

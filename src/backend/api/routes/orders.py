@@ -70,9 +70,14 @@ async def create_order(
 async def list_orders(
     store_id: Optional[int] = Query(None),
     status: Optional[str] = Query(None),
+    status_in: Optional[str] = Query(None, description="Comma-separated statuses, e.g. New,Preparing,Pending for Bill"),
     order_type: Optional[str] = Query(None),
+    from_date: Optional[str] = Query(None, alias="from", description="Start date YYYY-MM-DD"),
+    to_date: Optional[str] = Query(None, alias="to", description="End date YYYY-MM-DD"),
+    search: Optional[str] = Query(None, description="Order number, customer name, phone, or email"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
+    include_items: bool = Query(False, description="Include order items (and options) in response"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -81,9 +86,14 @@ async def list_orders(
     orders, total = service.list_orders(
         store_id=store_id,
         status=status,
+        status_in=status_in,
         order_type=order_type,
+        from_date=from_date,
+        to_date=to_date,
+        search=search,
         page=page,
-        limit=limit
+        limit=limit,
+        include_items=include_items
     )
     
     # Return with pagination metadata
@@ -132,7 +142,8 @@ async def update_order(
         customer_name=order_update.customer_name,
         customer_phone=order_update.customer_phone,
         customer_email=order_update.customer_email,
-        notes=order_update.notes
+        notes=order_update.notes,
+        discount_id=order_update.discount_id
     )
     order_response = OrderResponse.model_validate(order)
     return {"data": order_response}

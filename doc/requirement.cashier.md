@@ -6,6 +6,7 @@ This document defines the detailed requirements for the **Cashier Portal** of Mi
 ### 2) Scope
 The Cashier Portal provides operational capabilities for:
 - Order creation and management for walk-in customers
+- **Pending Orders**: Workflow view of in-progress orders (New, Preparing, Pending for Bill) with item and order status updates, and Pay when ready for bill
 - Product search and selection
 - Payment processing (cash, card, other)
 - Receipt generation (plain text for receipt printers, HTML for web display)
@@ -24,7 +25,7 @@ The Cashier Portal provides operational capabilities for:
 #### 3.2 Role-Based Access
 - **Cashier Role**: Access to Cashier Portal features (order creation, payment processing, refunds/voids)
 - **Permissions**: Cashiers can create orders, process payments, handle refunds/voids, and view orders
-- **Store Hours Override**: Cashiers can override store hours validation when creating orders (for special circumstances)
+- **Store Hours**: The Cashier Portal sends `ignore_store_hours: true` when creating orders so store hours do not block; if the cashier can place an order, the store is considered open.
 
 #### 3.3 API Endpoints
 - `POST /api/v1/auth/login` - User login
@@ -84,8 +85,11 @@ Cashiers create orders on behalf of walk-in customers who order at the counter.
 - **Discount Application**: Cashier can apply eligible discounts to order
 - **Real-time Updates**: Pricing updates in real-time as items are added/removed/modified
 
-#### 4.1.6 API Endpoints
-- `POST /api/v1/orders` - Create new order (with all items, discounts, tax calculation). Optional: `ignore_store_hours=true` to override store hours validation
+#### 4.1.6 Unpaid on Submit
+- **Payment not required at create**: Cashiers submit orders without payment. Payment is collected when the order reaches **Pending for Bill** (e.g. from Pending Orders or Order detail). See §9.2.4.
+
+#### 4.1.7 API Endpoints
+- `POST /api/v1/orders` - Create new order (with all items, discounts, tax calculation). **Payment is not required**; order is created in status New. The Cashier Portal sends `ignore_store_hours: true` so store hours do not block.
 - `GET /api/v1/orders/{order_id}` - Get order details (with items, options, status)
 - `GET /api/v1/orders` - List orders (with filters: store, status, date range, customer)
 - `PUT /api/v1/orders/{order_id}` - Update order (notes, customer info)
@@ -272,7 +276,7 @@ Cashiers can void payments that have not been completed.
 
 ---
 
-## 9) Order Lookup & Status
+## 9) Order Lookup, Status & Pending Orders
 
 ### 9.1 Order Lookup
 Cashiers need to find orders quickly for various purposes (payment, refund, status check).
@@ -306,12 +310,47 @@ Cashiers need to find orders quickly for various purposes (payment, refund, stat
   - Order is ready for customer pickup after payment
 - **Paid Status**: Order shows as "Paid" after payment is processed
 - **Status History**: View order status change history (if available)
-- **Status Updates**: Cashiers cannot update order status (only Admin/Inventory can update status)
+- **Status Updates (Cashier)**: Cashiers can update **order status** and **order item status** from the **Pending Orders** page to support the preparation workflow (see §9.2).
 
 #### 9.1.4 API Endpoints
-- `GET /api/v1/orders` - List orders (with filters: store, status, date range, customer)
+- `GET /api/v1/orders` - List orders (with filters: store, status, status_in, date range, customer, include_items)
 - `GET /api/v1/orders/{order_id}` - Get order details (with items, options, status)
 - `GET /api/v1/orders/{order_id}/status` - Get order status history (if available)
+- `PUT /api/v1/orders/{order_id}/status` - Update order status (body: `{ "status": "New"|"Preparing"|"Pending for Bill" }`)
+- `PUT /api/v1/orders/{order_id}/items/{item_id}/status` - Update order item status (body: `{ "status": "pending"|"start_making"|"item_done"|"ready_for_pickup" }`)
+
+---
+
+### 9.2 Pending Orders Page
+
+A dedicated **Pending Orders** page gives cashiers a workflow view of in-progress orders (New, Preparing, Pending for Bill) with per-item and per-order status updates.
+
+#### 9.2.1 Purpose
+- View all pending (not yet Paid/Completed/Cancelled) orders in one place
+- Update **order item status** for each line: Placed order → Preparing → Ready for pickup → Done
+- Update **order status** (New, Preparing, Pending for Bill)
+- When an order is **Pending for Bill** (all items ready), show a **Pay** button to process payment
+
+#### 9.2.2 Item Status Labels (to backend values)
+| UI Label         | Backend value   |
+|------------------|-----------------|
+| Placed order     | `pending`       |
+| Preparing        | `start_making`  |
+| Ready for pickup | `ready_for_pickup` |
+| Done             | `item_done`     |
+
+#### 9.2.3 Layout
+- **Order cards** in a grid or list: order number, order place time, order status (with selector to update)
+- **Per order**: list of items; each item shows product name and **item status** (with selector to update)
+- **Pay button**: visible when order status is **Pending for Bill** (not yet paid); links to Order detail to apply discount and record payment
+
+#### 9.2.4 Unpaid on Submit
+- Cashiers may **submit orders without payment**. Payment is collected later when the order reaches **Pending for Bill** (e.g. from Pending Orders or Order detail).
+
+#### 9.2.5 API Endpoints (Pending Orders)
+- `GET /api/v1/orders` - List with `status_in=New,Preparing,Pending for Bill` and `include_items=true` to load orders with items
+- `PUT /api/v1/orders/{order_id}/status` - Update order status
+- `PUT /api/v1/orders/{order_id}/items/{item_id}/status` - Update order item status
 
 ---
 
@@ -348,7 +387,7 @@ Cashiers can apply discounts to orders during order creation.
 
 ---
 
-## 11) Store Hours & Override
+## 11) Store Hours
 
 ### 11.1 Store Hours Validation
 System validates that orders can only be placed during operating hours.
@@ -360,11 +399,9 @@ System validates that orders can only be placed during operating hours.
   - Check current day's `store_hours` (if closed or outside hours, reject order)
 - **Error Messages**: Clear error message if order is placed outside operating hours
 
-#### 11.1.2 Override Capability
-- **Override Permission**: Cashiers can override store hours validation
-- **Override Parameter**: Include `ignore_store_hours=true` in order creation request
-- **Use Cases**: Special circumstances, emergency orders, manual override
-- **Authorization**: Only Cashier and Admin roles can use override
+#### 11.1.2 Cashier Portal: No Override
+- **Principle**: If the cashier is allowed to place an order, the store is considered open. The Cashier Portal does not expose an "Override store hours" control.
+- **Cashier behavior**: The Cashier Portal does not send `ignore_store_hours` when creating orders; store hours validation always applies. The `ignore_store_hours` parameter may exist in the API for other clients (e.g. Admin, integrations) but is not used by the Cashier Portal.
 
 #### 11.1.3 Store Status
 - **Store Status Check**: Cashier can check if store is currently open
@@ -372,7 +409,7 @@ System validates that orders can only be placed during operating hours.
 
 #### 11.1.4 API Endpoints
 - `GET /api/v1/stores/{store_id}/is-open` - Check if store is currently open
-- `POST /api/v1/orders` - Create order (with optional `ignore_store_hours=true` parameter)
+- `POST /api/v1/orders` - Create order. Cashier Portal sends `ignore_store_hours: true`.
 
 ---
 
@@ -425,7 +462,8 @@ Cashiers can switch language for better customer service.
 - **Clear Navigation**: Intuitive interface for common tasks (responsive navigation)
 
 ### 13.2 Key Workflows
-- **Order Creation**: Fast product search → Add items → Apply discounts → Submit order
+- **Order Creation**: Fast product search → Add items → Apply discounts → Submit order (or Submit order with paid)
+- **Pending Orders**: View in-progress orders → Update item and order status → Pay when Pending for Bill
 - **Payment Processing**: Select order → Process payment → Generate receipt
 - **Refund Processing**: Find order → Select payment → Enter refund details → Process refund
 - **Order Lookup**: Quick search by order number or customer info → View order details
@@ -449,7 +487,7 @@ Cashiers can switch language for better customer service.
 - Order must have at least one item
 - Table ID must reference existing table (if dine-in order)
 - Customer email required for takeaway orders
-- Store hours validation (unless override used)
+- Store hours: not enforced for cashier order creation (Cashier Portal sends `ignore_store_hours: true`)
 - Tax calculation must be accurate
 
 ### 14.2 Payment Processing
@@ -510,13 +548,15 @@ Cashier Portal operations interact with database tables as defined in `requireme
 ## 17) Summary
 
 The Cashier Portal provides essential operational capabilities for in-store cashiers to:
-1. **Create Orders**: Quickly create orders for walk-in customers with product search and selection
-2. **Process Payments**: Record payments (cash, card, other) and handle payment processing
-3. **Generate Receipts**: Create receipts in plain text (for receipt printers) and HTML (for web display) formats with multi-language support
-4. **Handle Refunds/Voids**: Process refunds and void payments with proper authorization and audit tracking
-5. **Lookup Orders**: Find orders quickly by order number, customer info, or date range
-6. **Override Store Hours**: Bypass store hours validation for special circumstances
+1. **Create Orders**: Quickly create orders for walk-in customers with product search and selection (with or without immediate payment)
+2. **Pending Orders**: View in-progress orders (New, Preparing, Pending for Bill), update item and order status, and Pay when ready for bill
+3. **Process Payments**: Record payments (cash, card, other) and handle payment processing
+4. **Generate Receipts**: Create receipts in plain text (for receipt printers) and HTML (for web display) formats with multi-language support
+5. **Handle Refunds/Voids**: Process refunds and void payments with proper authorization and audit tracking
+6. **Lookup Orders**: Find orders quickly by order number, customer info, or date range
 7. **Support Multi-Language**: Switch language for better customer service
+
+The Cashier Portal sends `ignore_store_hours: true` when creating orders so store hours do not block (if the cashier can place an order, the store is considered open).
 
 All features are supported by REST APIs, ensuring a robust and scalable solution for in-store cashier operations.
 

@@ -6,19 +6,20 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
 from api.dependencies import get_db, get_current_user, require_cashier_or_admin
-from api.schemas.orders import OrderItemResponse, OrderItemStatusUpdate
+from api.schemas.orders import OrderItemResponse, OrderItemStatusUpdate, OrderItemOptionCreate
 from domain.services.order_service import OrderService
 from domain.models.order import OrderItem
 from domain.models.user import User
+from typing import Optional, List
 
 router = APIRouter(prefix="/order-items", tags=["order-items"])
 
 
 class OrderItemUpdate(BaseModel):
-    """Order item update schema."""
-    quantity: int = None
-    notes: str = None
-    # Note: Options update would require more complex logic
+    """Order item update schema (§4.1.4: quantity, options, notes)."""
+    quantity: Optional[int] = None
+    notes: Optional[str] = None
+    options: Optional[List[OrderItemOptionCreate]] = None
 
 
 @router.get("/{item_id}", response_model=OrderItemResponse, status_code=status.HTTP_200_OK)
@@ -41,35 +42,33 @@ async def update_order_item(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_cashier_or_admin)
 ):
-    """Update order item (quantity, notes)."""
+    """Update order item (quantity, options, notes) (§4.1.4)."""
     from domain.exceptions import BusinessRuleError
-    
+
     item = db.query(OrderItem).filter(OrderItem.id == item_id).first()
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order item not found")
-    
+
     order = item.order
-    
-    # Check if order can be modified
     if order.status in ["Paid", "Completed", "Cancelled"]:
         raise BusinessRuleError(f"Cannot modify item in order with status: {order.status}")
-    
+
+    service = OrderService(db)
+
     if item_update.quantity is not None:
         if item_update.quantity <= 0:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Quantity must be greater than 0")
         item.quantity = item_update.quantity
-        
-        # Recalculate line totals
         from decimal import Decimal
         item.line_subtotal = item.unit_price * item.quantity
-        # Recalculate tax proportionally
-        from domain.services.order_service import OrderService
-        service = OrderService(db)
         service._recalculate_order_totals(order)
-    
+
     if item_update.notes is not None:
         item.notes = item_update.notes
-    
+
+    if item_update.options is not None:
+        service.replace_order_item_options(item, item_update.options)
+
     db.commit()
     db.refresh(item)
     return item

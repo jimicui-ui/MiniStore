@@ -4,7 +4,7 @@ Product option schemas for request/response validation.
 from pydantic import BaseModel, Field, ConfigDict
 from decimal import Decimal
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 
 class ProductOptionCreate(BaseModel):
@@ -77,4 +77,9 @@ class ProductOptionValueResponse(BaseModel):
     sort_order: int
     created_at: datetime
     updated_at: datetime
+
+
+class ProductOptionWithValuesResponse(ProductOptionResponse):
+    """Product option with values for cashier/order UIs."""
+    values: List[ProductOptionValueResponse] = []
 

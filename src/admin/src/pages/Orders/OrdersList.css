@@ -3,13 +3,46 @@
   margin: 0 auto;
 }
 
+/* Tighter card body */
+.orders-list .orders-list-card .card-body {
+  padding: 0.5rem 0.9rem;
+}
+
 .filters-section {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  padding-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.4rem;
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--border-color);
+}
+
+.filters-section .form-group { margin: 0; min-width: 0; gap: 0; }
+.filters-section .form-input,
+.filters-section .form-select {
+  padding: 0.24rem 0.4rem;
+  font-size: 0.8rem;
+  min-height: 1.5rem;
+  border-radius: 0.3rem;
+}
+.filters-section .form-select { padding: 0.22rem 0.4rem; }
+
+/* Search: grows to use empty space (max 320px). Others: fixed, one compact row. */
+.filters-section .form-group:first-child {
+  flex: 1 1 140px;
+  min-width: 140px;
+  max-width: 320px;
+}
+.filters-section .form-group:nth-child(2),
+.filters-section .form-group:nth-child(3) { flex: 0 0 108px; }
+.filters-section .form-group:nth-child(4),
+.filters-section .form-group:nth-child(5) { flex: 0 0 auto; }
+.filters-section input[type="date"] { width: 108px; min-width: 108px; box-sizing: border-box; }
+
+/* One row when there’s room; removes the big vertical gap between rows */
+@media (min-width: 640px) {
+  .filters-section { flex-wrap: nowrap; }
 }
 
 .order-number-link {
@@ -87,14 +120,8 @@
   color: var(--text-light);
 }
 
-@media (max-width: 1024px) {
-  .filters-section {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 768px) {
-  .filters-section {
-    grid-template-columns: 1fr;
-  }
+/* Stack filters on small screens */
+@media (max-width: 639px) {
+  .filters-section .form-group { flex: 1 1 100%; }
+  .filters-section .form-group:first-child { max-width: none; }
 }

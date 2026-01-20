@@ -29,24 +29,29 @@ class ProductService:
         is_active: Optional[bool] = None,
         search: Optional[str] = None,
         language: Optional[str] = None,
+        include_inventory: bool = False,
         page: int = 1,
         limit: int = 20
     ) -> tuple[List[Product], int]:
         """List products with filters and pagination."""
         from sqlalchemy.orm import joinedload
-        
-        query = self.db.query(Product).options(joinedload(Product.category)).filter(Product.store_id == store_id)
-        
+
+        opts = [joinedload(Product.category)]
+        if include_inventory:
+            opts.append(joinedload(Product.inventory_item))
+        query = self.db.query(Product).options(*opts).filter(Product.store_id == store_id)
+
         if category_id:
             query = query.filter(Product.category_id == category_id)
         if is_active is not None:
             query = query.filter(Product.is_active == is_active)
         if search:
-            query = query.filter(Product.name.ilike(f"%{search}%"))
-        
+            from sqlalchemy import or_
+            query = query.filter(or_(Product.name.ilike(f"%{search}%"), Product.sku.ilike(f"%{search}%")))
+
         total = query.count()
         products = query.order_by(Product.name).offset((page - 1) * limit).limit(limit).all()
-        
+
         return products, total
     
     def create_product(

@@ -1,0 +1,12 @@
+.layout { min-height: 100vh; display: flex; flex-direction: column; }
+
+.layout-container { display: flex; flex: 1; margin-top: 56px; }
+
+.main-content {
+  flex: 1; margin-left: 220px; padding: 1rem;
+  min-height: calc(100vh - 56px); background: var(--bg-secondary, #f9fafb);
+}
+
+@media (max-width: 768px) {
+  .main-content { margin-left: 0; padding: 0.75rem; }
+}

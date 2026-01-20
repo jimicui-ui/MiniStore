@@ -1,0 +1,102 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import { orderService } from '../services/orders';
+import { formatMoney, formatDate } from '../utils/formatting';
+import './Orders.css';
+
+const STATUSES = ['', 'New', 'Preparing', 'Pending for Bill', 'Paid', 'Completed', 'Cancelled'];
+
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+const Orders = () => {
+  const { user } = useAuth();
+  const { showError } = useToast();
+  const [searchParams] = useSearchParams();
+  const storeId = user?.store_id;
+
+  const [list, setList] = useState([]);
+  const [pagination, setPagination] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState('');
+  const [from, setFrom] = useState(todayStr);
+  const [to, setTo] = useState(todayStr);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setStatus(searchParams.get('status') || '');
+    setPage(1);
+  }, [searchParams]);
+
+  const load = useCallback(async () => {
+    if (!storeId) return;
+    setLoading(true);
+    try {
+      const params = { store_id: storeId, status: status || undefined, page, limit: 20 };
+      if (from) params.from = from;
+      if (to) params.to = to;
+      if (search && search.trim()) params.search = search.trim();
+      const res = await orderService.list(params);
+      setList(Array.isArray(res) ? res : (res?.data ?? []));
+      setPagination(res?.pagination ?? {});
+    } catch (e) {
+      showError(e.response?.data?.error?.message || e.message || 'Failed to load orders');
+    } finally {
+      setLoading(false);
+    }
+  }, [storeId, status, from, to, search, page, showError]);
+
+  useEffect(() => { load(); }, [load]);
+
+  if (!storeId) return <div className="orders-loading">Loading...</div>;
+
+  return (
+    <div className="orders-page">
+      <h1 className="page-title">Orders</h1>
+      <div className="orders-toolbar">
+        <label className="orders-toolbar-label">Status</label>
+        <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+          {STATUSES.map((s) => (
+            <option key={s || '_'} value={s}>{s || 'All'}</option>
+          ))}
+        </select>
+        <label className="orders-toolbar-label">From</label>
+        <input type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} className="orders-filter" aria-label="From date" />
+        <label className="orders-toolbar-label">To</label>
+        <input type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} className="orders-filter" aria-label="To date" />
+        <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Order # or customer" className="orders-search" />
+      </div>
+      {loading ? (
+        <div className="orders-loading">Loading...</div>
+      ) : (
+        <div className="orders-list">
+          {list.length === 0 && <p className="orders-empty">No orders found.</p>}
+          {list.map((o) => (
+            <Link key={o.id} to={`/orders/${o.id}`} className={`order-card ${o.status === 'Pending for Bill' ? 'pending-bill' : ''}`}>
+              <div className="order-card-top">
+                <span className="order-num">{o.order_number}</span>
+                <span className={`order-status status-${(o.status || '').toLowerCase().replace(/\s/g, '-')}`}>{o.status}</span>
+              </div>
+              <div className="order-card-meta">
+                <span>{formatDate(o.created_at)}</span>
+                <span>{formatMoney(o.total_amount)}</span>
+              </div>
+              {o.customer_name && <div className="order-card-customer">{o.customer_name}</div>}
+            </Link>
+          ))}
+        </div>
+      )}
+      {(pagination.has_prev || pagination.has_next) && (
+        <div className="orders-pagination">
+          <button type="button" disabled={!pagination.has_prev} onClick={() => setPage((p) => p - 1)}>Previous</button>
+          <span>Page {pagination.page ?? page} of {pagination.total_pages ?? 1}</span>
+          <button type="button" disabled={!pagination.has_next} onClick={() => setPage((p) => p + 1)}>Next</button>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Orders;

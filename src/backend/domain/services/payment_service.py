@@ -55,10 +55,19 @@ class PaymentService:
             paid_at=datetime.now(timezone.utc)
         )
         self.db.add(payment)
-        
-        # Update order status to Paid
-        order.status = "Paid"
-        
+
+        # Total paid: existing paid payments for this order + this new payment
+        existing_paid = self.db.query(Payment).filter(
+            Payment.order_id == order_id,
+            Payment.status == "paid"
+        ).all()
+        total_paid = sum((p.amount for p in existing_paid), Decimal("0")) + amount
+        order_total = Decimal(str(order.total_amount)) if order.total_amount is not None else Decimal("0")
+
+        # Set order status to Paid when the order is fully paid
+        if total_paid >= order_total:
+            order.status = "Paid"
+
         self.db.commit()
         self.db.refresh(payment)
         return payment

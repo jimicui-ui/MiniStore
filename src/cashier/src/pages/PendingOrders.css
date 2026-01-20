@@ -1,0 +1,86 @@
+.pending-orders-page { padding: 0 1rem 1rem; max-width: 1400px; }
+.pending-orders-page .page-title { font-size: 1.25rem; margin-bottom: 0.5rem; }
+.pending-orders-intro { font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem; }
+
+.pending-orders-loading, .pending-orders-empty { padding: 2rem; text-align: center; color: #6b7280; }
+
+.pending-orders-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.pending-order-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pending-order-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.pending-order-num { font-weight: 600; font-size: 1rem; }
+.pending-order-time { font-size: 0.75rem; color: #6b7280; }
+.pending-order-type { font-size: 0.75rem; color: #6b7280; }
+.pending-order-table { font-size: 0.75rem; color: #1f2937; font-weight: 500; }
+
+.pending-order-items { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.pending-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.875rem;
+}
+.pending-item-row:last-child { border-bottom: none; }
+.pending-item-name { flex: 1; min-width: 0; }
+.pending-item-status-select {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  min-width: 120px;
+}
+.pending-item-status-select:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.pending-order-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.pending-order-status-row { display: flex; align-items: center; gap: 0.5rem; }
+.pending-order-status-row label { font-size: 0.8125rem; color: #6b7280; }
+.pending-order-status-select {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.8125rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  min-width: 140px;
+}
+.pending-order-status-select:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-pay-pending {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  background: var(--success-color, #10b981);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+}
+.btn-pay-pending:hover { opacity: 0.95; }

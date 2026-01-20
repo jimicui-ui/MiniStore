@@ -91,6 +91,7 @@ class OrderResponse(BaseModel):
     customer_phone: Optional[str]
     customer_email: Optional[str]
     notes: Optional[str]
+    discount_id: Optional[int] = None
     subtotal_amount: Decimal
     discount_amount: Decimal
     tax_amount: Decimal
@@ -107,6 +108,7 @@ class OrderUpdate(BaseModel):
     customer_phone: Optional[str] = None
     customer_email: Optional[EmailStr] = None
     notes: Optional[str] = None
+    discount_id: Optional[int] = None  # None = remove discount; int = apply that discount
 
 
 class OrderListResponse(BaseModel):
