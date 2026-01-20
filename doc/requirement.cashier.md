@@ -53,7 +53,7 @@ Cashiers create orders on behalf of walk-in customers who order at the counter.
   2. Customer wants to add more items
   3. Cashier adds new items to order
   4. Order status changes to "Preparing"
-  5. Inventory staff prepares new items
+  5. BackOfHouse staff prepares new items
   6. When all items (including new ones) are ready, order status changes back to "Pending for Bill"
 
 #### 4.1.2 Order Creation Methods
@@ -156,7 +156,7 @@ Cashiers record payments for orders after order is created and submitted.
 
 #### 6.1.3 Payment Workflow
 1. Order is created and submitted (status: New)
-2. Inventory staff prepares items (status: Preparing)
+2. BackOfHouse staff prepares items (status: Preparing)
 3. When all items are ready, order status changes to "Pending for Bill"
 4. Cashier processes payment (customer pays)
 5. Cashier records payment in system

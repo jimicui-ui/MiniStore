@@ -11,7 +11,7 @@
 --
 -- This script creates:
 --   1. Default store ("My Store")
---   2. Default roles (Admin, Cashier, InventoryStaff)
+--   2. Default roles (Admin, Cashier, BackOfHouseStaff)
 --   3. Default admin user (admin@ministore.local / admin123)
 --   4. Default store hours (Monday-Friday 9:00-17:00, Saturday 10:00-16:00, Sunday closed)
 --
@@ -95,16 +95,16 @@ BEGIN
     PRINT 'Role already exists: Cashier';
 END
 
--- InventoryStaff Role
-IF NOT EXISTS (SELECT 1 FROM [dbo].[roles] WHERE [store_id] = @StoreId AND [name] = 'InventoryStaff')
+-- BackOfHouseStaff Role
+IF NOT EXISTS (SELECT 1 FROM [dbo].[roles] WHERE [store_id] = @StoreId AND [name] = 'BackOfHouseStaff')
 BEGIN
     INSERT INTO [dbo].[roles] ([store_id], [name], [created_at])
-    VALUES (@StoreId, 'InventoryStaff', GETUTCDATE());
-    PRINT 'Role created: InventoryStaff';
+    VALUES (@StoreId, 'BackOfHouseStaff', GETUTCDATE());
+    PRINT 'Role created: BackOfHouseStaff';
 END
 ELSE
 BEGIN
-    PRINT 'Role already exists: InventoryStaff';
+    PRINT 'Role already exists: BackOfHouseStaff';
 END
 GO
 

@@ -21,14 +21,14 @@
 | Document | Relevance to Cashier |
 |----------|----------------------|
 | `requirement.cashier.md` | **Primary spec**: auth, order creation, product search, payment, receipts, refunds/voids, order lookup, discounts, store hours (cashier sends `ignore_store_hours: true`), multi-language, UI/UX. |
-| `requirement.main.md` | System overview, Cashier as one of three Phase 1 portals (with Admin, Inventory). |
+| `requirement.main.md` | System overview, Cashier as one of three Phase 1 portals (with Admin, BackOfHouse). |
 | `requirement.api.summary.md` | Full API list; cashier uses auth, products, categories, orders, order-items, payments, receipts, discounts, stores (is-open, ui-labels, languages). |
 | `requirement.backend.md` | Data model (orders, order_items, payments, products, etc.), order lifecycle, tax/discount rules. |
 | `requirement.scenarios.md` | Cashier flow (sequence, order modification, payment/refund, receipt), role matrix. |
 
 ### 1.2 Codebase
 
-- **Backend (Python/FastAPI)**: Implemented. Cashier-relevant routes exist: `auth`, `orders`, `order_items`, `payments`, `receipts`, `products`, `categories`, `discounts`, `stores`, `ui_labels`, `tables` (for dine-in), `files`. Authorization uses `require_cashier_or_admin` (Admin, Cashier, InventoryStaff) on payments; requirements specify Admin/Cashier for refunds/voids—align as needed.
+- **Backend (Python/FastAPI)**: Implemented. Cashier-relevant routes exist: `auth`, `orders`, `order_items`, `payments`, `receipts`, `products`, `categories`, `discounts`, `stores`, `ui_labels`, `tables` (for dine-in), `files`. Authorization uses `require_cashier_or_admin` (Admin, Cashier, BackOfHouseStaff) on payments; requirements specify Admin/Cashier for refunds/voids—align as needed.
 - **Admin Portal (React/Vite)**: Reference for structure (components, pages, services, context, hooks, `api.js` with JWT), routing, `orderService`, `getReceipt`, etc.
 - **Cashier frontend**: **Not yet implemented.** This guide targets building `src/cashier/` from scratch.
 
@@ -57,7 +57,7 @@
 
 | Status | Meaning for Cashier |
 |--------|---------------------|
-| **New** | Order just created; kitchen/inventory will pick up. |
+| **New** | Order just created; kitchen/BOH will pick up. |
 | **Preparing** | Being prepared; cashier can still add items. |
 | **Pending for Bill** | **All items ready**; primary state for **payment**. |
 | **Paid** | Payment done; can print receipt, handle refunds later. |
@@ -71,7 +71,7 @@ Adding items to **Pending for Bill** auto-reverts order to **Preparing**.
 
 - **Cashier**: Create orders, process payments, receipts, refunds/voids, order lookup, apply discounts, store-hours override.
 - **Admin**: Same as Cashier plus full system config (handled in Admin portal).
-- **InventoryStaff**: Prep workflow; some read-only overlap with orders. Cashier UI should focus on cashier tasks.
+- **BackOfHouseStaff**: Prep workflow; some read-only overlap with orders. Cashier UI should focus on cashier tasks.
 
 ---
 

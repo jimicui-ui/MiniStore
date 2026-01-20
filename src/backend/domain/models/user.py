@@ -34,7 +34,7 @@ class User(Base):
     roles = relationship("Role", secondary=user_roles_table, back_populates="users")
     refunded_payments = relationship("Payment", foreign_keys="Payment.refunded_by_user_id", back_populates="refunded_by")
     fulfillment_tasks = relationship("FulfillmentTask", back_populates="assigned_user")
-    inventory_movements = relationship("InventoryMovement", back_populates="created_by_user")
+    backofhouse_movements = relationship("BackOfHouseMovement", back_populates="created_by_user")
     audit_logs = relationship("AuditLog", back_populates="actor_user")
     
     # Unique constraint
@@ -49,7 +49,7 @@ class Role(Base):
     
     id = Column(Integer, primary_key=True, index=True)
     store_id = Column(Integer, ForeignKey("stores.id", ondelete="CASCADE"), nullable=False, index=True)
-    name = Column(String(50), nullable=False)  # Admin, Cashier, InventoryStaff
+    name = Column(String(50), nullable=False)  # Admin, Cashier, BackOfHouseStaff
     created_at = Column(DateTime, nullable=False, default=utcnow)
     
     # Relationships

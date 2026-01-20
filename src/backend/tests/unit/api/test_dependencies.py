@@ -295,18 +295,18 @@ class TestRequireCashierOrAdmin:
             user = require_cashier_or_admin(current_user=current_user)
             assert user.id == test_admin_user.id
     
-    def test_require_cashier_or_admin_with_inventory_staff(self, db_session, test_admin_user):
-        """Test require_cashier_or_admin with inventory staff user."""
+    def test_require_cashier_or_admin_with_backofhouse_staff(self, db_session, test_admin_user):
+        """Test require_cashier_or_admin with back-of-house staff user."""
         credentials = HTTPAuthorizationCredentials(
             scheme="Bearer",
             credentials="token"
         )
         
-        # Create and assign inventory staff role
-        inventory_role = Role(store_id=test_admin_user.store_id, name="InventoryStaff")
-        db_session.add(inventory_role)
+        # Create and assign back-of-house staff role
+        boh_role = Role(store_id=test_admin_user.store_id, name="BackOfHouseStaff")
+        db_session.add(boh_role)
         db_session.flush()
-        test_admin_user.roles.append(inventory_role)
+        test_admin_user.roles.append(boh_role)
         db_session.commit()
         
         with patch('api.dependencies.decode_token', return_value={"sub": test_admin_user.id}):

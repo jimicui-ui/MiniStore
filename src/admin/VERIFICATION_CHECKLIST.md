@@ -32,7 +32,7 @@
   - `/tables` - Tables list
   - `/tables/new` - Create table
   - `/tables/:id` - Edit table
-  - `/inventory` - Inventory management
+  - `/backofhouse` - BackOfHouse (BOH) management
   - `/payments` - Payment history
   - `/reports` - Reports
   - `/ui-labels` - UI label management

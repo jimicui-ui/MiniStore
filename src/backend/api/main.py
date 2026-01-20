@@ -10,7 +10,7 @@ from api.middleware import setup_cors, setup_rate_limiting, setup_error_handlers
 # Create FastAPI app
 app = FastAPI(
     title="MiniStore API",
-    description="MiniStore Backend API for Admin, Cashier, and Inventory portals",
+    description="MiniStore Backend API for Admin, Cashier, and BackOfHouse portals",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc"
@@ -46,7 +46,7 @@ async def health_check():
 from api.routes import (
     auth, orders, payments, stores, discounts, fulfillment, files,
     products, categories, users, receipts, tables, qr, store_branding,
-    product_options, order_items, ui_labels, inventory, translations,
+    product_options, order_items, ui_labels, backofhouse, translations,
     reports, orders_fulfillment
 )
 
@@ -69,7 +69,7 @@ app.include_router(receipts.router, prefix="/api/v1", tags=["receipts"])
 app.include_router(qr.router, prefix="/api/v1", tags=["qr"])
 app.include_router(order_items.router, prefix="/api/v1", tags=["order-items"])
 app.include_router(ui_labels.router, prefix="/api/v1", tags=["ui-labels"])
-app.include_router(inventory.router, prefix="/api/v1", tags=["inventory"])
+app.include_router(backofhouse.router, prefix="/api/v1", tags=["backofhouse"])
 app.include_router(translations.router, prefix="/api/v1", tags=["translations"])
 app.include_router(reports.router, prefix="/api/v1", tags=["reports"])
 # Files router with catch-all route must be registered last

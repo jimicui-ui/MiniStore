@@ -12,7 +12,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     { path: '/orders', label: 'Orders', icon: '🛒' },
     { path: '/discounts', label: 'Discounts', icon: '🎫' },
     { path: '/tables', label: 'Tables', icon: '🪑' },
-    { path: '/inventory', label: 'Inventory', icon: '📋' },
+    { path: '/backofhouse', label: 'BOH', icon: '📋' },
     { path: '/payments', label: 'Payments', icon: '💳' },
     { path: '/reports', label: 'Reports', icon: '📈' },
     { path: '/users', label: 'Users', icon: '👥' },

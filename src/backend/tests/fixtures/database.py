@@ -56,11 +56,11 @@ def test_role_cashier(db_session: Session, test_store: Store) -> Role:
 
 
 @pytest.fixture
-def test_role_inventory(db_session: Session, test_store: Store) -> Role:
-    """Create an Inventory role."""
+def test_role_backofhouse(db_session: Session, test_store: Store) -> Role:
+    """Create a BackOfHouse role."""
     role = Role(
         store_id=test_store.id,
-        name="InventoryStaff"
+        name="BackOfHouseStaff"
     )
     db_session.add(role)
     db_session.commit()

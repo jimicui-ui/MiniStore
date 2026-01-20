@@ -27,7 +27,7 @@ async def list_products(
     is_active: Optional[bool] = Query(None),
     search: Optional[str] = Query(None),
     language: Optional[str] = Query(None),
-    include_inventory: bool = Query(False, description="Include on_hand_qty and in_stock (§5.1.2)"),
+    include_backofhouse: bool = Query(False, description="Include on_hand_qty and in_stock (§5.1.2)"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -41,7 +41,7 @@ async def list_products(
         is_active=is_active,
         search=search,
         language=language,
-        include_inventory=include_inventory,
+        include_backofhouse=include_backofhouse,
         page=page,
         limit=limit
     )
@@ -67,8 +67,8 @@ async def list_products(
             product_dict['category_name'] = p.category.name
         else:
             product_dict['category_name'] = None
-        if include_inventory:
-            inv = getattr(p, 'inventory_item', None)
+        if include_backofhouse:
+            inv = getattr(p, 'backofhouse_item', None)
             product_dict['on_hand_qty'] = inv.on_hand_qty if inv else None
             product_dict['in_stock'] = (inv.on_hand_qty > 0) if inv else True
         product_responses.append(product_dict)

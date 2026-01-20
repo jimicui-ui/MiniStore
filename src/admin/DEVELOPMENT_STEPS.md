@@ -423,7 +423,7 @@ This document outlines all development steps needed to build the Admin Portal. U
 - ⬜ Implement role list view
 - ⬜ Add create role form
 - ⬜ Add edit role functionality
-- ⬜ Display default roles (Admin, Cashier, Inventory Staff)
+- ⬜ Display default roles (Admin, Cashier, BackOfHouseStaff)
 
 ---
 
@@ -448,38 +448,38 @@ This document outlines all development steps needed to build the Admin Portal. U
 
 ---
 
-## Phase 12: Inventory Management
+## Phase 12: BackOfHouse (BOH) Management
 
-### 12.1 Inventory Service
-- ⬜ Create inventory service (src/services/inventory.js)
-- ⬜ Implement listInventoryItems API call
-- ⬜ Implement getInventoryItem API call
-- ⬜ Implement updateInventoryItem API call
-- ⬜ Implement adjustInventory API call
-- ⬜ Implement listInventoryMovements API call
-- ⬜ Implement getProductInventory API call
+### 12.1 BOH Service
+- ⬜ Create BOH service (src/services/backofhouse.js)
+- ⬜ Implement listBackOfHouseItems API call
+- ⬜ Implement getBackOfHouseItem API call
+- ⬜ Implement updateBackOfHouseItem API call
+- ⬜ Implement adjustBackOfHouse API call
+- ⬜ Implement listBackOfHouseMovements API call
+- ⬜ Implement getProductStock API call
 
-### 12.2 Inventory List Page
-- ⬜ Create Inventory page
-- ⬜ Implement inventory list view (table)
+### 12.2 BOH List Page
+- ⬜ Create BackOfHouse page
+- ⬜ Implement BOH list view (table)
 - ⬜ Display product name, on-hand quantity, reserved quantity, reorder level
 - ⬜ Add filters (store, product)
 - ⬜ Implement pagination
 - ⬜ Add low stock indicators
 - ⬜ Add quick actions (edit, adjust)
 
-### 12.3 Inventory Edit/Adjust
-- ⬜ Create Inventory Edit component
+### 12.3 BOH Edit/Adjust
+- ⬜ Create BOH Edit component
 - ⬜ Implement quantity update form
 - ⬜ Add reorder level input
-- ⬜ Create Inventory Adjustment component
+- ⬜ Create BOH Adjustment component
 - ⬜ Add adjustment type selector (adjustment, sale, restock)
 - ⬜ Add quantity delta input
 - ⬜ Add reason field
 - ⬜ Implement save functionality
 
-### 12.4 Inventory Movements
-- ⬜ Create Inventory Movements component
+### 12.4 BOH Movements
+- ⬜ Create BOH Movements component
 - ⬜ Implement movement history list
 - ⬜ Add filters (product, date range)
 - ⬜ Display movement details (type, quantity, reason, user, timestamp)
@@ -604,11 +604,11 @@ This document outlines all development steps needed to build the Admin Portal. U
 
 ### 16.5 Low Stock Alerts Widget
 - ⬜ Create LowStockAlerts component
-- ⬜ Display products with low inventory (on_hand_qty < reorder_level)
+- ⬜ Display products with low stock (on_hand_qty < reorder_level)
 - ⬜ Show product name, current quantity, reorder level
-- ⬜ Add "View All Inventory" link
+- ⬜ Add "View All BOH" link
 - ⬜ Add warning indicators (color coding)
-- ⬜ Make products clickable to edit inventory
+- ⬜ Make products clickable to edit BOH/stock
 - ⬜ Show count of low stock items
 
 ### 16.6 Quick Actions Section
@@ -785,7 +785,7 @@ This document outlines all development steps needed to build the Admin Portal. U
 - Phase 9 (Order Management): 0/15
 - Phase 10 (User & Role Management): 0/12
 - Phase 11 (Table Management): 0/7
-- Phase 12 (Inventory Management): 0/12
+- Phase 12 (BackOfHouse Management): 0/12
 - Phase 13 (Payment Management): 0/8
 - Phase 14 (Reporting): 0/8
 - Phase 15 (UI Label Management): 0/7

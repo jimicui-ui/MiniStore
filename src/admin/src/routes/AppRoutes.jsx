@@ -21,7 +21,7 @@ import DiscountsList from '../pages/Discounts/DiscountsList';
 import DiscountForm from '../pages/Discounts/DiscountForm';
 import TablesList from '../pages/Tables/TablesList';
 import TableForm from '../pages/Tables/TableForm';
-import InventoryList from '../pages/Inventory/InventoryList';
+import BackOfHouseList from '../pages/BackOfHouse/BackOfHouseList';
 import PaymentsList from '../pages/Payments/PaymentsList';
 import Reports from '../pages/Reports/Reports';
 import UILabelsList from '../pages/UILabels/UILabelsList';
@@ -215,10 +215,10 @@ const AppRoutes = () => {
         }
       />
       <Route
-        path="/inventory"
+        path="/backofhouse"
         element={
           <ProtectedRoute>
-            <InventoryList />
+            <BackOfHouseList />
           </ProtectedRoute>
         }
       />

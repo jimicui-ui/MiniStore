@@ -12,7 +12,7 @@ graph TB
     subgraph "Frontend Portals"
         A[Admin Portal<br/>React]
         C[Cashier Portal<br/>React]
-        I[Inventory Portal<br/>React]
+        I[BackOfHouse Portal<br/>React]
         FUT[Customer Portal<br/>Future Phase]
     end
     
@@ -38,7 +38,7 @@ graph TB
 ```mermaid
 stateDiagram-v2
     [*] --> New: Order Created
-    New --> Preparing: Inventory marks as "working"
+    New --> Preparing: BOH marks as "working"
     Preparing --> Preparing: Items being prepared
     Preparing --> Pending_for_Bill: All items ready_for_pickup
     Pending_for_Bill --> Preparing: Add new items
@@ -70,7 +70,7 @@ stateDiagram-v2
 ```mermaid
 stateDiagram-v2
     [*] --> pending: Order item created
-    pending --> start_making: Inventory starts preparing
+    pending --> start_making: BOH starts preparing
     start_making --> item_done: Preparation complete
     item_done --> ready_for_pickup: Item ready for customer
     
@@ -91,7 +91,7 @@ sequenceDiagram
     participant Cashier
     participant CashierPortal
     participant Backend
-    participant Inventory
+    participant BOH
     
     Customer->>Cashier: Places order at counter
     Cashier->>CashierPortal: Login
@@ -108,11 +108,11 @@ sequenceDiagram
     CashierPortal->>Backend: POST /api/v1/orders
     Backend-->>CashierPortal: Order created (status: New)
     
-    Note over Backend,Inventory: Order visible in Inventory Portal
+    Note over Backend,BOH: Order visible in BackOfHouse Portal
     
-    Inventory->>Backend: Mark order as "working"
+    BOH->>Backend: Mark order as "working"
     Backend->>Backend: Order status → Preparing
-    Inventory->>Backend: Update item statuses
+    BOH->>Backend: Update item statuses
     Backend->>Backend: All items ready → Pending for Bill
     
     Cashier->>CashierPortal: View order status
@@ -132,41 +132,41 @@ sequenceDiagram
 
 ---
 
-## 5. Inventory Portal - Order Preparation Flow
+## 5. BackOfHouse Portal - Order Preparation Flow
 
 ```mermaid
 sequenceDiagram
-    participant Inventory
-    participant InventoryPortal
+    participant BOH
+    participant BOHPortal
     participant Backend
     participant Cashier
     
-    Inventory->>InventoryPortal: Login
-    InventoryPortal->>Backend: POST /api/v1/auth/login
-    Backend-->>InventoryPortal: JWT Token
+    BOH->>BOHPortal: Login
+    BOHPortal->>Backend: POST /api/v1/auth/login
+    Backend-->>BOHPortal: JWT Token
     
-    Inventory->>InventoryPortal: View prep queue
-    InventoryPortal->>Backend: GET /api/v1/fulfillment/queue
-    Backend-->>InventoryPortal: Pending orders (status: New)
+    BOH->>BOHPortal: View prep queue
+    BOHPortal->>Backend: GET /api/v1/fulfillment/queue
+    Backend-->>BOHPortal: Pending orders (status: New)
     
-    Inventory->>InventoryPortal: Select order
-    Inventory->>InventoryPortal: Mark as "working"
-    InventoryPortal->>Backend: POST /api/v1/orders/{id}/fulfillment/start
+    BOH->>BOHPortal: Select order
+    BOH->>BOHPortal: Mark as "working"
+    BOHPortal->>Backend: POST /api/v1/orders/{id}/fulfillment/start
     Backend->>Backend: Create fulfillment task<br/>Assign to user<br/>Status → Preparing
-    Backend-->>InventoryPortal: Order assigned
+    Backend-->>BOHPortal: Order assigned
     
     loop For each item
-        Inventory->>InventoryPortal: Start preparing item
-        InventoryPortal->>Backend: PUT /api/v1/order-items/{id}/status<br/>(start_making)
-        Backend-->>InventoryPortal: Item status updated
+        BOH->>BOHPortal: Start preparing item
+        BOHPortal->>Backend: PUT /api/v1/order-items/{id}/status<br/>(start_making)
+        Backend-->>BOHPortal: Item status updated
         
-        Inventory->>InventoryPortal: Item done
-        InventoryPortal->>Backend: PUT /api/v1/order-items/{id}/status<br/>(item_done)
-        Backend-->>InventoryPortal: Item status updated
+        BOH->>BOHPortal: Item done
+        BOHPortal->>Backend: PUT /api/v1/order-items/{id}/status<br/>(item_done)
+        Backend-->>BOHPortal: Item status updated
         
-        Inventory->>InventoryPortal: Mark ready for pickup
-        InventoryPortal->>Backend: PUT /api/v1/order-items/{id}/status<br/>(ready_for_pickup)
-        Backend-->>InventoryPortal: Item status updated
+        BOH->>BOHPortal: Mark ready for pickup
+        BOHPortal->>Backend: PUT /api/v1/order-items/{id}/status<br/>(ready_for_pickup)
+        Backend-->>BOHPortal: Item status updated
     end
     
     Backend->>Backend: Check: All items ready_for_pickup?
@@ -177,8 +177,8 @@ sequenceDiagram
     Cashier->>Backend: Process payment
     Backend->>Backend: Order status → Paid
     
-    Inventory->>InventoryPortal: Mark order completed
-    InventoryPortal->>Backend: PUT /api/v1/fulfillment/tasks/{id}/complete
+    BOH->>BOHPortal: Mark order completed
+    BOHPortal->>Backend: PUT /api/v1/fulfillment/tasks/{id}/complete
     Backend->>Backend: Order status → Completed
 ```
 
@@ -207,7 +207,7 @@ flowchart TD
     
     Setup --> Users[User Management]
     Users --> CreateUsers[Create Users]
-    Users --> AssignRoles[Assign Roles<br/>Admin, Cashier, Inventory]
+    Users --> AssignRoles[Assign Roles<br/>Admin, Cashier, BackOfHouse]
     
     Setup --> Discounts[Discount Management]
     Discounts --> CreateDiscounts[Create Discounts]
@@ -231,7 +231,7 @@ sequenceDiagram
     participant Cashier
     participant CashierPortal
     participant Backend
-    participant Inventory
+    participant BOH
     
     Note over Backend: Order Status: "Pending for Bill"<br/>All items ready_for_pickup
     
@@ -247,9 +247,9 @@ sequenceDiagram
     Backend->>Backend: Order status → Preparing
     Backend-->>CashierPortal: Items added
     
-    Note over Backend,Inventory: Order visible in Inventory Portal<br/>New items need preparation
+    Note over Backend,BOH: Order visible in BackOfHouse Portal<br/>New items need preparation
     
-    Inventory->>Backend: Prepare new items
+    BOH->>Backend: Prepare new items
     Backend->>Backend: Update item statuses
     Backend->>Backend: All items ready → Pending for Bill
     
@@ -302,7 +302,7 @@ flowchart LR
     Translations -->|Store| UILabels[UI Label Translations<br/>EN, FR, ZH]
     
     Cashier[Cashier Portal] -->|Request| API1[GET /api/v1/products?language=fr]
-    Inventory[Inventory Portal] -->|Request| API2[GET /api/v1/products?language=zh]
+    BOH[BackOfHouse Portal] -->|Request| API2[GET /api/v1/products?language=zh]
     Admin -->|Request| API3[GET /api/v1/stores/{id}/ui-labels?language=en]
     
     API1 --> Translations
@@ -310,13 +310,13 @@ flowchart LR
     API3 --> Translations
     
     Translations -->|Return| Cashier
-    Translations -->|Return| Inventory
+    Translations -->|Return| BOH
     Translations -->|Return| Admin
     
     style Translations fill:#e8f5e9
     style Admin fill:#fff4e1
     style Cashier fill:#e1f5ff
-    style Inventory fill:#f3e5f5
+    style BOH fill:#f3e5f5
 ```
 
 ---
@@ -390,11 +390,11 @@ journey
     section Order Creation
       Cashier creates order: 5: Cashier
       Order status: New: 5: System
-      Order visible in Inventory: 5: Inventory
+      Order visible in BOH: 5: BOH
     section Preparation
-      Inventory marks as working: 4: Inventory
+      BOH marks as working: 4: BOH
       Order status: Preparing: 4: System
-      Items prepared one by one: 4: Inventory
+      Items prepared one by one: 4: BOH
       All items ready: 5: System
       Order status: Pending for Bill: 5: System
     section Payment
@@ -405,7 +405,7 @@ journey
       Receipt generated: 5: Cashier
     section Completion
       Customer picks up: 5: Customer
-      Order marked completed: 5: Inventory
+      Order marked completed: 5: BOH
       Order status: Completed: 5: System
 ```
 
@@ -435,7 +435,7 @@ graph TB
         C6[Order Lookup]
     end
     
-    subgraph "Inventory Role"
+    subgraph "BackOfHouse Role"
         I1[View Prep Queue]
         I2[Mark Order Working]
         I3[Update Item Status]
@@ -458,14 +458,14 @@ graph TB
     Cashier --> C5
     Cashier --> C6
     
-    Inventory[Inventory User] --> I1
-    Inventory --> I2
-    Inventory --> I3
-    Inventory --> I4
+    BOH[BOH User] --> I1
+    BOH --> I2
+    BOH --> I3
+    BOH --> I4
     
     style Admin fill:#fff4e1
     style Cashier fill:#e1f5ff
-    style Inventory fill:#f3e5f5
+    style BOH fill:#f3e5f5
 ```
 
 ---
@@ -481,7 +481,7 @@ flowchart LR
     end
     
     subgraph "Preparation"
-        P1[Inventory Portal] -->|GET /api/v1/fulfillment/queue| P2[Backend API]
+        P1[BackOfHouse Portal] -->|GET /api/v1/fulfillment/queue| P2[Backend API]
         P2 -->|Query| O4
         P1 -->|PUT /api/v1/order-items/{id}/status| P2
         P2 -->|Update| O4
@@ -517,18 +517,18 @@ flowchart LR
 
 ### Scenario 1: New Order Flow
 1. **Cashier** creates order → Status: **New**
-2. **Inventory** sees order in prep queue
-3. **Inventory** marks order as "working" → Status: **Preparing**
-4. **Inventory** prepares items (start_making → item_done → ready_for_pickup)
+2. **BOH** sees order in prep queue
+3. **BOH** marks order as "working" → Status: **Preparing**
+4. **BOH** prepares items (start_making → item_done → ready_for_pickup)
 5. When ALL items ready → Status: **Pending for Bill**
 6. **Cashier** processes payment → Status: **Paid**
-7. **Inventory** marks completed → Status: **Completed**
+7. **BOH** marks completed → Status: **Completed**
 
 ### Scenario 2: Order Modification
 1. Order in **Pending for Bill** status (all items ready)
 2. Customer wants to add items
 3. **Cashier** adds new items → Status: **Preparing** (auto-update)
-4. **Inventory** prepares new items
+4. **BOH** prepares new items
 5. When all items ready → Status: **Pending for Bill** (again)
 6. **Cashier** processes payment
 
@@ -541,7 +541,7 @@ flowchart LR
 
 ### Scenario 4: Multi-Language
 1. **Admin** configures translations (EN, FR, ZH)
-2. **Cashier/Inventory** switches language in portal
+2. **Cashier/BackOfHouse** switches language in portal
 3. Portal requests data with `language` parameter
 4. Backend returns translated content
 5. UI displays in selected language
@@ -566,7 +566,7 @@ flowchart LR
 - Table and QR code management
 - Order oversight and management
 - Discount management
-- Inventory tracking
+- Stock (BOH) tracking
 - Payment/refund processing
 - Reporting (orders, sales)
 - Receipt generation
@@ -581,7 +581,7 @@ flowchart LR
 - Order lookup and status viewing
 - Multi-language support
 
-**Inventory Portal:**
+**BackOfHouse Portal:**
 - View pending orders (status: New)
 - Mark orders as "working" (auto-assign to user)
 - Item-level status tracking (pending → start_making → item_done → ready_for_pickup)
@@ -601,7 +601,7 @@ flowchart LR
 - Comprehensive testing (100% API, >95% unit coverage)
 
 **Database:**
-- Complete data model (stores, products, orders, payments, fulfillment, inventory)
+- Complete data model (stores, products, orders, payments, fulfillment, stock/BOH)
 - Multi-language translation tables
 - Audit trail support
 - MSSQL database support

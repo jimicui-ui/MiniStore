@@ -28,7 +28,7 @@ The MiniStore Admin Portal is a React-based web application that provides compre
 - **User & Role Management**: Manage system users and permissions
 - **Discount Management**: Create and manage discounts
 - **Table Management**: Manage dining tables for dine-in ordering
-- **Inventory Tracking**: View and update inventory levels
+- **Stock (BOH) Tracking**: View and update stock levels
 - **Payment Management**: View payments, process refunds and voids
 - **Reporting**: Generate order and sales reports
 - **Receipt Generation**: Generate receipts for orders
@@ -520,7 +520,7 @@ export const authService = {
 - **List Roles**: `GET /api/v1/roles`
 - **Create Role**: `POST /api/v1/roles`
 - **Update Role**: `PUT /api/v1/roles/{role_id}`
-- **Default Roles**: Admin, Cashier, Inventory Staff
+- **Default Roles**: Admin, Cashier, BackOfHouseStaff
 
 ### 7. Table Management
 
@@ -531,14 +531,14 @@ export const authService = {
 - **Delete Table**: `DELETE /api/v1/tables/{table_id}`
 - **Note**: Tables must be created before customers can use them for ordering
 
-### 8. Inventory Management
+### 8. BackOfHouse (Stock) Management
 
-- **List Inventory**: `GET /api/v1/inventory/items?store_id={id}&product_id={id}`
-- **Get Inventory Item**: `GET /api/v1/inventory/items/{item_id}`
-- **Update Inventory**: `PUT /api/v1/inventory/items/{item_id}`
-- **Record Adjustment**: `POST /api/v1/inventory/items/{item_id}/adjust`
-- **List Movements**: `GET /api/v1/inventory/movements?product_id={id}&date_from={date}&date_to={date}`
-- **Get Product Inventory**: `GET /api/v1/products/{product_id}/inventory`
+- **List items**: `GET /api/v1/backofhouse/items?store_id={id}&product_id={id}`
+- **Get item**: `GET /api/v1/backofhouse/items/{item_id}`
+- **Update item**: `PUT /api/v1/backofhouse/items/{item_id}`
+- **Record adjustment**: `POST /api/v1/backofhouse/items/{item_id}/adjust`
+- **List movements**: `GET /api/v1/backofhouse/movements?product_id={id}&date_from={date}&date_to={date}`
+- **Get product stock**: `GET /api/v1/backofhouse/products/{product_id}/stock`
 
 ### 9. Payment Management
 

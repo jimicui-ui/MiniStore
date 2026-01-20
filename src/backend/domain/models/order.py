@@ -37,7 +37,7 @@ class Order(Base):
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     payments = relationship("Payment", back_populates="order", cascade="all, delete-orphan")
     fulfillment_tasks = relationship("FulfillmentTask", back_populates="order", cascade="all, delete-orphan")
-    inventory_movements = relationship("InventoryMovement", back_populates="order")
+    backofhouse_movements = relationship("BackOfHouseMovement", back_populates="order")
 
 
 class OrderItem(Base):

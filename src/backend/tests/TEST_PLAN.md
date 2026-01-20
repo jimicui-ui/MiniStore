@@ -118,7 +118,7 @@ tests/
 │   ├── test_order_items.py        # Order item endpoints
 │   ├── test_fulfillment.py        # Fulfillment endpoints
 │   ├── test_payments.py            # Payment endpoints
-│   ├── test_inventory.py           # Inventory endpoints
+│   ├── test_backofhouse.py         # BackOfHouse endpoints
 │   ├── test_receipts.py            # Receipt endpoints
 │   ├── test_files.py               # File serving endpoints
 │   ├── test_translations.py       # Translation endpoints
@@ -490,15 +490,15 @@ tests/
 
 ---
 
-### 4.10 Inventory Management (6 APIs)
+### 4.10 BackOfHouse Management (6 APIs)
 
-#### 4.10.1 Inventory Operations
-- ✅ List inventory items → Items list
-- ✅ Get inventory item → Item details
-- ✅ Update inventory → Updated inventory
+#### 4.10.1 BackOfHouse Operations
+- ✅ List backofhouse items → Items list
+- ✅ Get backofhouse item → Item details
+- ✅ Update backofhouse → Updated item
 - ✅ Record adjustment → Movement recorded
 - ✅ List movements → Movements list
-- ✅ Get product inventory → Inventory status
+- ✅ Get product stock → Stock status
 - ✅ Filter by product → Filtered list
 - ✅ Filter by date range → Filtered list
 

@@ -106,7 +106,7 @@ tests/
    - Add tests for remaining endpoints:
      - Discount management endpoints
      - Fulfillment endpoints
-     - Inventory endpoints
+     - BackOfHouse endpoints
      - Receipt endpoints
      - Translation endpoints
      - UI label endpoints
@@ -120,7 +120,7 @@ tests/
      - `order_service.py` (critical business logic)
      - `discount_service.py`
      - `fulfillment_service.py`
-     - `inventory_service.py`
+     - `backofhouse_service.py`
      - `translation_service.py`
      - `ui_label_service.py`
      - `table_service.py`

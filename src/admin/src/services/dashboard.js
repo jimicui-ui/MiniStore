@@ -104,13 +104,13 @@ export const dashboardService = {
    */
   getLowStockItems: async (storeId) => {
     try {
-      const response = await apiClient.get('/inventory/items', {
+      const response = await apiClient.get('/backofhouse/items', {
         params: {
           store_id: storeId,
         },
       });
 
-      const items = response.data || [];
+      const items = Array.isArray(response) ? response : (response?.data || []);
       // Filter items where on_hand_qty < reorder_level
       return items.filter(
         (item) =>

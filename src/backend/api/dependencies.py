@@ -102,12 +102,12 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
 
 
 def require_cashier_or_admin(current_user: User = Depends(get_current_user)) -> User:
-    """Require Cashier, Admin, or InventoryStaff role."""
+    """Require Cashier, Admin, or BackOfHouseStaff role."""
     # get_current_user already loads roles with joinedload and forces evaluation
     role_names = [role.name for role in current_user.roles]
     
-    # Allow Admin, Cashier, or InventoryStaff roles
-    allowed_roles = ["Admin", "Cashier", "InventoryStaff"]
+    # Allow Admin, Cashier, or BackOfHouseStaff roles
+    allowed_roles = ["Admin", "Cashier", "BackOfHouseStaff"]
     if not any(role in role_names for role in allowed_roles):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

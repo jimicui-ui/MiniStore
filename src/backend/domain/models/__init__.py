@@ -16,7 +16,7 @@ from .ui_label import UILabelTranslation
 from .order import Order, OrderItem, OrderItemOption
 from .payment import Payment
 from .fulfillment import FulfillmentTask
-from .inventory import InventoryItem, InventoryMovement
+from .backofhouse import BackOfHouseItem, BackOfHouseMovement
 from .audit import AuditLog
 
 __all__ = [
@@ -44,8 +44,8 @@ __all__ = [
     "OrderItemOption",
     "Payment",
     "FulfillmentTask",
-    "InventoryItem",
-    "InventoryMovement",
+    "BackOfHouseItem",
+    "BackOfHouseMovement",
     "AuditLog",
 ]
 

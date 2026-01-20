@@ -28,7 +28,7 @@ route_to_test = {
     "product_options.py": "test_product_options.py",
     "order_items.py": "test_order_items.py",
     "ui_labels.py": "test_ui_labels.py",
-    "inventory.py": "test_inventory.py",
+    "backofhouse.py": "test_backofhouse.py",
     "translations.py": "test_translations.py",
     "reports.py": "test_reports.py",
     "orders_fulfillment.py": "test_fulfillment.py",  # Same test file

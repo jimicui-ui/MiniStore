@@ -20,7 +20,7 @@
 
 ## Overview
 
-The MiniStore backend is a Python-based REST API service built with **FastAPI**, designed to support multiple portals (Admin, Cashier, Inventory) and provide a robust, scalable foundation for retail ordering operations.
+The MiniStore backend is a Python-based REST API service built with **FastAPI**, designed to support multiple portals (Admin, Cashier, BackOfHouse) and provide a robust, scalable foundation for retail ordering operations.
 
 ### Key Technologies
 - **Framework**: FastAPI (Python 3.10+)
@@ -58,7 +58,7 @@ src/backend/
 │   │   ├── products.py   # Product catalog
 │   │   ├── orders.py     # Order management
 │   │   ├── payments.py   # Payment processing
-│   │   ├── fulfillment.py # Inventory/fulfillment
+│   │   ├── fulfillment.py # BackOfHouse/fulfillment
 │   │   └── ...
 │   └── schemas/          # Pydantic request/response models
 │       ├── __init__.py
@@ -201,7 +201,7 @@ python db/scripts/seed_data.py
 
 **Seed Data Created:**
 1. **Default Store**: "My Store" with basic settings (timezone, currency, tax_rate=0.00)
-2. **Default Roles**: Admin, Cashier, Inventory Staff
+2. **Default Roles**: Admin, Cashier, BackOfHouseStaff
 3. **Default Admin User**: 
    - Email: `admin@ministore.local`
    - Password: `admin123`
@@ -1205,7 +1205,7 @@ When user calls `POST /api/v1/orders/{order_id}/fulfillment/start`:
 4. Update order status to `Preparing`
 
 **Item Status Updates:**
-- Inventory staff can update item status: `pending` → `start_making` → `item_done` → `ready_for_pickup`
+- BackOfHouse staff can update item status: `pending` → `start_making` → `item_done` → `ready_for_pickup`
 - When ALL items reach `ready_for_pickup` → Order status auto-updates to `Pending for Bill`
 
 **Implementation Example:**

@@ -78,7 +78,7 @@ Creates all required database tables for MiniStore:
 - Users, roles, and permissions
 - Products, categories, and translations
 - Orders, order items, and payments
-- Inventory and fulfillment tracking
+- BackOfHouse (stock) and fulfillment tracking
 - Audit logs
 
 **Tables Created**: 27 tables total
@@ -86,7 +86,7 @@ Creates all required database tables for MiniStore:
 ### `02_seed_data.sql`
 Creates initial seed data:
 - **Default Store**: "My Store" with basic settings
-- **Default Roles**: Admin, Cashier, InventoryStaff
+- **Default Roles**: Admin, Cashier, BackOfHouseStaff
 - **Default Admin User**: 
   - Email: `admin@ministore.local`
   - Password: `admin123`

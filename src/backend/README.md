@@ -11,7 +11,7 @@ FastAPI-based backend API for MiniStore POS system.
 - **Product Catalog**: Products, categories, options/modifiers
 - **Payment Processing**: Multiple payment methods with refund/void support
 - **Fulfillment**: Order preparation and fulfillment workflow
-- **Inventory Management**: Stock tracking and adjustments
+- **BackOfHouse (BOH) / Stock Management**: Stock tracking and adjustments
 - **Multi-language Support**: UI labels and product translations
 - **Receipt Generation**: HTML and PDF receipts (standard and thermal)
 - **File Uploads**: Product images and branding assets

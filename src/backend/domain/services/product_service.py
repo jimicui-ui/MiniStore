@@ -29,7 +29,7 @@ class ProductService:
         is_active: Optional[bool] = None,
         search: Optional[str] = None,
         language: Optional[str] = None,
-        include_inventory: bool = False,
+        include_backofhouse: bool = False,
         page: int = 1,
         limit: int = 20
     ) -> tuple[List[Product], int]:
@@ -37,8 +37,8 @@ class ProductService:
         from sqlalchemy.orm import joinedload
 
         opts = [joinedload(Product.category)]
-        if include_inventory:
-            opts.append(joinedload(Product.inventory_item))
+        if include_backofhouse:
+            opts.append(joinedload(Product.backofhouse_item))
         query = self.db.query(Product).options(*opts).filter(Product.store_id == store_id)
 
         if category_id:

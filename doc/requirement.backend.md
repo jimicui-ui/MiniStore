@@ -1,7 +1,7 @@
 ## MiniStore — Backend & Database Requirements (High Level)
 
 ### 1) Purpose
-This document defines the **high-level backend scope** for MiniStore Standard (Phase 1), including the **core data model** needed to support Admin, Customer Order, Cashier, and Inventory/Process portals.
+This document defines the **high-level backend scope** for MiniStore Standard (Phase 1), including the **core data model** needed to support Admin, Customer Order, Cashier, and BackOfHouse/Process portals.
 
 ### 2) Technology Constraints
 - **Backend**: Python (API-first)
@@ -120,7 +120,7 @@ To set up the development environment, the following tools and versions are requ
    ```
 3. **Frontend Setup** (for each portal):
    ```bash
-   cd src/frontend/admin  # or cashier, inventory
+   cd src/frontend/admin  # or cashier, backofhouse
    npm install
    ```
 4. **Database Setup**:
@@ -134,7 +134,7 @@ To set up the development environment, the following tools and versions are requ
    ```
 6. **Run Frontend** (for each portal):
    ```bash
-   cd src/frontend/admin  # or cashier, inventory
+   cd src/frontend/admin  # or cashier, backofhouse
    npm start  # or npm run dev
    ```
 
@@ -151,7 +151,7 @@ When the system is first installed, it needs initial data to be functional. This
 2. **Default Roles**:
    - **Admin**: Full system access
    - **Cashier**: Order creation, payment processing, refunds
-   - **Inventory Staff**: Fulfillment/preparation workflow
+   - **BackOfHouseStaff**: Fulfillment/preparation workflow
 
 3. **Initial Admin User**:
    - Create first admin user for initial login
@@ -366,7 +366,7 @@ src/backend/
 - **Discounts**: basic discount rules (details TBD).
 - **Orders**: order header + line items + lifecycle states.
 - **Fulfillment**: preparation workflow and "ready for pickup".
-- **Inventory (basic)**: availability and simple stock tracking (depth can be minimal in Standard).
+- **Stock/BOH (basic)**: availability and simple stock tracking (depth can be minimal in Standard).
 
 ### 4.1 Decisions for Standard (Phase 1)
 - **Multi-store ready**: the schema includes `store_id` on core tables; a single-store deployment can use one store row.
@@ -454,7 +454,7 @@ Notes:
   - `id`, `store_id`, `email` (or username), `display_name`, `password_hash` (if local auth),
     `status` (active/disabled), `created_at`, `updated_at`
 - **roles**
-  - `id`, `store_id`, `name` (Admin/Cashier/InventoryStaff), `created_at`
+  - `id`, `store_id`, `name` (Admin/Cashier/BackOfHouseStaff), `created_at`
 - **user_roles**
   - `user_id`, `role_id` (many-to-many)
 
@@ -618,7 +618,7 @@ Standard requires recording **payment state**, even if full payment processing i
   - Refunded orders should be marked appropriately (order status may need update).
   - Multiple partial refunds allowed (sum cannot exceed original payment amount).
 
-#### 5.7 Fulfillment / Inventory Process
+#### 5.7 Fulfillment Process
 - **fulfillment_tasks** (or "prep queue")
   - `id`, `store_id`, `order_id`, `status` (new/preparing/ready/completed/cancelled),
     `assigned_to_user_id` (nullable; set when order is marked as "working"),
@@ -631,11 +631,11 @@ Standard requires recording **payment state**, even if full payment processing i
     3. Sets `started_at` timestamp
     4. Updates order status to "Preparing"
 
-#### 5.8 Inventory (Standard-basic)
-Inventory in Standard can be minimal (availability + simple stock).
-- **inventory_items**
+#### 5.8 Stock/BOH (Standard-basic)
+Stock in Standard can be minimal (availability + simple stock).
+- **boh_items**
   - `id`, `store_id`, `product_id`, `on_hand_qty`, `reserved_qty`, `reorder_level` (nullable)
-- **inventory_movements** (optional but recommended for auditability)
+- **boh_movements** (optional but recommended for auditability)
   - `id`, `store_id`, `product_id`, `type` (adjustment/sale/restock),
     `quantity_delta`, `reason` (nullable),
     `order_id` (nullable),
@@ -676,7 +676,7 @@ Notes:
 - `order_items` 1—N `order_item_options` (optional)
 - `orders` 1—N `payments` (support split payments later if needed)
 - `orders` 1—1 (or 1—N) `fulfillment_tasks` (workflow detail TBD)
-- `products` 1—1 `inventory_items` (basic) and 1—N `inventory_movements` (optional)
+- `products` 1—1 `boh_items` (basic) and 1—N `boh_movements` (optional)
 - `stores` 1—N `ui_label_translations` (multiple labels per language)
 
 ### 7) Tax Calculation Rules (Standard)
@@ -696,7 +696,7 @@ Tax calculation is simple and consistent. Rules:
 ### 8) Order Lifecycle (Standard)
 Define a consistent set of statuses used across portals:
 - **New**: order created, not yet started
-- **Preparing**: inventory/process started (at least one item is being prepared)
+- **Preparing**: BackOfHouse/process started (at least one item is being prepared)
 - **Pending for Bill**: all items are ready for pickup, waiting for payment
 - **Paid**: payment has been processed, order is paid
 - **Completed**: picked up / fulfilled
@@ -712,7 +712,7 @@ Each order item has its own preparation status:
 **Order Status Auto-Update Rules**:
 - Order status automatically transitions to **"Pending for Bill"** when ALL items in the order reach `ready_for_pickup` status
 - Order status transitions to **"Paid"** when payment is recorded (via payment API)
-- Order status can be manually updated by Admin/Inventory staff if needed
+- Order status can be manually updated by Admin/BackOfHouse staff if needed
 
 **Order Modification Rules**:
 - Orders can be modified (add/remove items) when status is: **New**, **Preparing**, or **Pending for Bill**
@@ -792,7 +792,7 @@ Multi-language support allows stores to serve customers in different languages. 
 - **Response format**: API returns translated content based on language parameter
 
 #### Frontend Integration:
-- **Language switching**: All portals (Customer, Cashier, Inventory) support language switcher
+- **Language switching**: All portals (Customer, Cashier, BackOfHouse) support language switcher
 - **Language persistence**: Selected language stored in browser (localStorage/sessionStorage)
 - **API calls**: Frontend includes `language` parameter in all API requests
 - **UI labels**: Frontend retrieves UI labels from backend API on page load or language change
@@ -948,9 +948,9 @@ Backend must expose versioned REST APIs to support portals. Endpoint shape is TB
   - Customer portal maintains cart in frontend (browser session/memory) and submits entire cart as order
   - Cashier portal can add items incrementally or create order with all items at once
   - get order status/details
-  - update order status (Admin/Inventory)
+  - update order status (Admin/BackOfHouse)
   - update order items (add/remove items) - only allowed when order status is New, Preparing, or Pending for Bill
-  - update item-level status (Inventory: start_making, item_done, ready_for_pickup)
+  - update item-level status (BackOfHouse: start_making, item_done, ready_for_pickup)
 - **Fulfillment**: prep queue, assign tasks, mark ready/completed
 - **Receipts**: generate receipts for orders (plain text for receipt printers, HTML for web display) with optional language parameter for multi-language support
 - **Refunds/Voids**: process refunds (full/partial) and void payments with reason tracking
@@ -961,7 +961,7 @@ Backend must expose versioned REST APIs to support portals. Endpoint shape is TB
 - **Performance**: handle common "cashier" peak usage with fast product search and order submission.
 - **Reliability**: idempotent operations where needed (e.g., submit order).
 - **Observability**: structured logging; error tracking; basic metrics (detail TBD).
-- **Data integrity**: transactional updates for order creation and inventory reservation.
+- **Data integrity**: transactional updates for order creation and stock (BOH) reservation.
 
 ### 10.1) Testing Requirements (Mandatory)
 Testing is critical to ensure code quality and reliability. All backend code must be thoroughly tested.
@@ -1069,7 +1069,7 @@ Testing is critical to ensure code quality and reliability. All backend code mus
 - Exact role set and permissions per portal.
 - Discount rules (stacking, exclusions, product/category scope).
 - Tax rounding method (half-up, half-even, etc.) and precision handling.
-- Inventory behavior for Standard (reserve on order vs reduce on completion).
+- Stock behavior for Standard (reserve on order vs reduce on completion).
 - Customer identity: anonymous, name/phone only, or accounts (membership is Pro).
 - Receipt template design and customization options (basic templates included in Standard).
 - Product image storage location (local filesystem vs cloud storage like S3).

@@ -128,7 +128,7 @@ BEGIN
     CREATE TABLE [dbo].[roles] (
         [id] INT IDENTITY(1,1) PRIMARY KEY,
         [store_id] INT NOT NULL,
-        [name] NVARCHAR(50) NOT NULL, -- Admin, Cashier, InventoryStaff
+        [name] NVARCHAR(50) NOT NULL, -- Admin, Cashier, BackOfHouseStaff
         [created_at] DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
         FOREIGN KEY ([store_id]) REFERENCES [dbo].[stores]([id]) ON DELETE CASCADE,
         UNIQUE ([store_id], [name])
@@ -598,11 +598,11 @@ END
 GO
 
 -- =============================================
--- 25. INVENTORY ITEMS
+-- 25. BOH ITEMS (stock)
 -- =============================================
-IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[inventory_items]') AND type in (N'U'))
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[boh_items]') AND type in (N'U'))
 BEGIN
-    CREATE TABLE [dbo].[inventory_items] (
+    CREATE TABLE [dbo].[boh_items] (
         [id] INT IDENTITY(1,1) PRIMARY KEY,
         [store_id] INT NOT NULL,
         [product_id] INT NOT NULL,
@@ -614,16 +614,16 @@ BEGIN
         UNIQUE ([store_id], [product_id])
     );
     
-    CREATE INDEX [IX_inventory_items_product_id] ON [dbo].[inventory_items]([product_id]);
+    CREATE INDEX [IX_boh_items_product_id] ON [dbo].[boh_items]([product_id]);
 END
 GO
 
 -- =============================================
--- 26. INVENTORY MOVEMENTS
+-- 26. BOH MOVEMENTS (stock movements)
 -- =============================================
-IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[inventory_movements]') AND type in (N'U'))
+IF NOT EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[boh_movements]') AND type in (N'U'))
 BEGIN
-    CREATE TABLE [dbo].[inventory_movements] (
+    CREATE TABLE [dbo].[boh_movements] (
         [id] INT IDENTITY(1,1) PRIMARY KEY,
         [store_id] INT NOT NULL,
         [product_id] INT NOT NULL,
@@ -639,8 +639,8 @@ BEGIN
         FOREIGN KEY ([created_by_user_id]) REFERENCES [dbo].[users]([id]) ON DELETE NO ACTION
     );
     
-    CREATE INDEX [IX_inventory_movements_product_id] ON [dbo].[inventory_movements]([product_id]);
-    CREATE INDEX [IX_inventory_movements_created_at] ON [dbo].[inventory_movements]([created_at]);
+    CREATE INDEX [IX_boh_movements_product_id] ON [dbo].[boh_movements]([product_id]);
+    CREATE INDEX [IX_boh_movements_created_at] ON [dbo].[boh_movements]([created_at]);
 END
 GO
 

@@ -11,7 +11,7 @@ The Admin Portal provides comprehensive management capabilities for:
 - User and role management
 - Table management for dine-in ordering
 - Discount management
-- Inventory tracking
+- BackOfHouse (stock) tracking
 - Payment processing (refunds, voids)
 - Reporting and analytics
 - Receipt generation
@@ -26,7 +26,7 @@ The Admin Portal provides comprehensive management capabilities for:
 
 #### 3.2 Role-Based Access
 - **Admin Role**: Full access to all Admin Portal features
-- **Minimum Required Roles**: Admin, Cashier, Inventory Staff (as defined in main requirements)
+- **Minimum Required Roles**: Admin, Cashier, BackOfHouseStaff (as defined in main requirements)
 - **Permission Model**: Role-based permissions control access to specific features (exact permissions TBD during implementation)
 
 #### 3.3 API Endpoints
@@ -190,7 +190,7 @@ Admin manages the product catalog, which is the core of the ordering system.
 
 #### 5.2.4 Product Availability
 - Products with `is_active = false` are hidden from customer portal
-- Products can be linked to inventory for stock tracking
+- Products can be linked to BOH for stock tracking
 - Out-of-stock handling: Products with `on_hand_qty = 0` should be marked unavailable or hidden (workflow TBD)
 
 #### 5.2.5 Product Translations (Multi-Language)
@@ -469,7 +469,7 @@ Admin can manage roles and permissions (if custom roles are supported).
 #### 8.2.1 Default Roles
 - **Admin**: Full system access
 - **Cashier**: Can create orders, process payments, handle refunds
-- **Inventory Staff**: Can manage fulfillment/preparation workflow
+- **BackOfHouseStaff**: Can manage fulfillment/preparation workflow
 
 #### 8.2.2 Role Operations
 - **List Roles**: View all available roles
@@ -513,37 +513,37 @@ Admin manages dining tables for dine-in ordering functionality.
 
 ---
 
-## 10) Inventory Management
+## 10) BackOfHouse (stock) Management
 
-### 10.1 Inventory Tracking
-Admin can track product inventory levels (basic stock tracking).
+### 10.1 BOH / Stock Tracking
+Admin can track product stock levels (basic stock tracking).
 
-#### 10.1.1 Inventory Operations
-- **View Inventory**: List all inventory items with current stock levels
-- **Update Inventory**: Modify `on_hand_qty`, `reorder_level`
-- **Inventory Adjustments**: Record inventory movements (adjustments, sales, restocks)
-- **View Movements**: View inventory movement history
+#### 10.1.1 BOH Operations
+- **View BOH**: List all BOH/stock items with current stock levels
+- **Update BOH**: Modify `on_hand_qty`, `reorder_level`
+- **BOH Adjustments**: Record BOH movements (adjustments, sales, restocks)
+- **View Movements**: View BOH movement history
 
-#### 10.1.2 Inventory Fields
+#### 10.1.2 BOH Fields
 - `id`, `store_id`, `product_id`, `on_hand_qty`, `reserved_qty`, `reorder_level` (nullable)
 
-#### 10.1.3 Inventory Movements
+#### 10.1.3 BOH Movements
 - **Movement Types**: adjustment, sale, restock
 - **Movement Tracking**: Record quantity changes with reason and user
-- **Audit Trail**: All inventory changes are logged
+- **Audit Trail**: All BOH/stock changes are logged
 
 #### 10.1.4 Business Rules
-- Inventory behavior (reserve on order vs reduce on completion) TBD during implementation
-- Products can be linked to inventory for stock tracking
+- Stock behavior (reserve on order vs reduce on completion) TBD during implementation
+- Products can be linked to BOH for stock tracking
 - Low stock alerts (if `on_hand_qty < reorder_level`) can be implemented
 
 #### 10.1.5 API Endpoints
-- `GET /api/v1/inventory/items` - List inventory items (with filters: store, product)
-- `GET /api/v1/inventory/items/{item_id}` - Get inventory item details
-- `PUT /api/v1/inventory/items/{item_id}` - Update inventory
-- `POST /api/v1/inventory/items/{item_id}/adjust` - Record inventory adjustment
-- `GET /api/v1/inventory/movements` - List inventory movements (with filters: product, date range)
-- `GET /api/v1/products/{product_id}/inventory` - Get product inventory status
+- `GET /api/v1/backofhouse/items` - List BOH items (with filters: store, product)
+- `GET /api/v1/backofhouse/items/{item_id}` - Get BOH item details
+- `PUT /api/v1/backofhouse/items/{item_id}` - Update BOH item
+- `POST /api/v1/backofhouse/items/{item_id}/adjust` - Record BOH adjustment
+- `GET /api/v1/backofhouse/movements` - List BOH movements (with filters: product, date range)
+- `GET /api/v1/backofhouse/products/{product_id}/stock` - Get product stock status
 
 ---
 
@@ -700,7 +700,7 @@ Admin Portal operations interact with database tables as defined in `requirement
 - `dining_tables`, `table_qr_codes`
 - `discounts`, `discount_targets`
 - `payments`
-- `inventory_items`, `inventory_movements`
+- `boh_items`, `boh_movements`
 - `audit_logs`
 
 ---
@@ -711,7 +711,7 @@ Admin Portal operations interact with database tables as defined in `requirement
 - Detailed workflow for product image upload (drag-and-drop vs file picker)
 - Order modification rules (which statuses allow modifications)
 - Discount rules (stacking, exclusions, product/category scope)
-- Inventory reservation strategy (reserve on order vs reduce on completion)
+- Stock reservation strategy (reserve on order vs reduce on completion)
 - Report export formats and detailed report structures
 - Role permissions matrix (exact permissions per role)
 - Product availability handling (hide vs mark unavailable when out of stock)
@@ -727,7 +727,7 @@ The following features may be added in Pro version:
 - Customizable receipt templates
 - Advanced discount rules (complex stacking, member-only discounts)
 - Multi-store management dashboard
-- Advanced inventory management (ingredient-level, waste tracking)
+- Advanced stock management (ingredient-level, waste tracking)
 - Integration with external systems (accounting, POS)
 
 ---
@@ -737,7 +737,7 @@ The following features may be added in Pro version:
 The Admin Portal provides comprehensive management capabilities for all aspects of store operations. It serves as the central control panel for store owners and administrators to:
 
 1. **Configure** store settings, hours, branding, and tax
-2. **Manage** products, categories, modifiers, and inventory
+2. **Manage** products, categories, modifiers, and stock (BOH)
 3. **Oversee** orders, payments, and refunds
 4. **Control** user access and permissions
 5. **Monitor** store performance through reporting

@@ -187,8 +187,8 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
 | POST | `/api/v1/orders` | Create new order (with all items, discounts, tax calculation in single request). Customer portal submits entire cart as order. Supports: dine-in (with table_id), takeaway (with customer_email), walk-in/counter (no table_id, no customer_email). Optional: `ignore_store_hours` (boolean) parameter for Admin/Cashier to override store hours validation. **Discount validation**: Discounts are validated at order creation time - if a discount expires or becomes inactive between cart creation and order submission, the discount will be rejected and order creation will fail with an error. Once an order is created, discount amounts are locked and will not change even if the discount expires later. | Customer/Cashier |
-| GET | `/api/v1/orders/{order_id}` | Get order details (with items, options, status, item statuses) | Customer/Cashier/Admin/Inventory |
-| GET | `/api/v1/orders` | List orders (with filters: store, status, date range, customer). Status values: New, Preparing, Pending for Bill, Paid, Completed, Cancelled | Admin/Cashier/Inventory |
+| GET | `/api/v1/orders/{order_id}` | Get order details (with items, options, status, item statuses) | Customer/Cashier/Admin/BackOfHouse |
+| GET | `/api/v1/orders` | List orders (with filters: store, status, date range, customer). Status values: New, Preparing, Pending for Bill, Paid, Completed, Cancelled | Admin/Cashier/BackOfHouse |
 | PUT | `/api/v1/orders/{order_id}` | Update order (notes, customer info) | Admin/Cashier |
 | DELETE | `/api/v1/orders/{order_id}` | Cancel order | Admin/Cashier |
 
@@ -201,7 +201,7 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 | POST | `/api/v1/orders/{order_id}/items` | Add item to order (with options/modifiers). Allowed when order status is New, Preparing, or Pending for Bill | Customer/Cashier |
 | PUT | `/api/v1/order-items/{item_id}` | Update order item (quantity, options, notes). Allowed when order status is New, Preparing, or Pending for Bill | Customer/Cashier |
 | DELETE | `/api/v1/order-items/{item_id}` | Remove item from order. Allowed when order status is New, Preparing, or Pending for Bill | Customer/Cashier |
-| GET | `/api/v1/orders/{order_id}/items` | Get all items in order with their statuses (pending, start_making, item_done, ready_for_pickup) | Customer/Cashier/Admin/Inventory |
+| GET | `/api/v1/orders/{order_id}/items` | Get all items in order with their statuses (pending, start_making, item_done, ready_for_pickup) | Customer/Cashier/Admin/BackOfHouse |
 
 **Total: 4 APIs**
 
@@ -209,9 +209,9 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
-| PUT | `/api/v1/orders/{order_id}/status` | Update order status (New → Preparing → Pending for Bill → Paid → Completed/Cancelled) | Admin/Inventory |
-| PUT | `/api/v1/order-items/{item_id}/status` | Update item status (pending → start_making → item_done → ready_for_pickup) | Inventory |
-| GET | `/api/v1/orders/{order_id}/status` | Get order status history | Admin/Inventory |
+| PUT | `/api/v1/orders/{order_id}/status` | Update order status (New → Preparing → Pending for Bill → Paid → Completed/Cancelled) | Admin/BackOfHouse |
+| PUT | `/api/v1/order-items/{item_id}/status` | Update item status (pending → start_making → item_done → ready_for_pickup) | BackOfHouse |
+| GET | `/api/v1/orders/{order_id}/status` | Get order status history | Admin/BackOfHouse |
 
 **Total: 3 APIs**
 
@@ -228,17 +228,17 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 
 ---
 
-## 8. Fulfillment / Preparation APIs (Inventory Portal)
+## 8. Fulfillment / Preparation APIs (BackOfHouse Portal)
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
-| GET | `/api/v1/fulfillment/queue` | Get prep queue (pending orders, with filters: status, assigned user, station) | Inventory |
-| GET | `/api/v1/fulfillment/tasks/{task_id}` | Get fulfillment task details | Inventory |
-| POST | `/api/v1/orders/{order_id}/fulfillment/start` | Mark order as "working" (start preparing, auto-assign to current user, order status → Preparing) | Inventory |
-| PUT | `/api/v1/fulfillment/tasks/{task_id}/assign` | Reassign task to different user (optional) | Inventory |
-| PUT | `/api/v1/fulfillment/tasks/{task_id}/ready` | Mark order as ready for pickup | Inventory |
-| PUT | `/api/v1/fulfillment/tasks/{task_id}/complete` | Mark order as completed | Inventory |
-| PUT | `/api/v1/fulfillment/tasks/{task_id}/cancel` | Cancel fulfillment task | Inventory |
+| GET | `/api/v1/fulfillment/queue` | Get prep queue (pending orders, with filters: status, assigned user, station) | BackOfHouse |
+| GET | `/api/v1/fulfillment/tasks/{task_id}` | Get fulfillment task details | BackOfHouse |
+| POST | `/api/v1/orders/{order_id}/fulfillment/start` | Mark order as "working" (start preparing, auto-assign to current user, order status → Preparing) | BackOfHouse |
+| PUT | `/api/v1/fulfillment/tasks/{task_id}/assign` | Reassign task to different user (optional) | BackOfHouse |
+| PUT | `/api/v1/fulfillment/tasks/{task_id}/ready` | Mark order as ready for pickup | BackOfHouse |
+| PUT | `/api/v1/fulfillment/tasks/{task_id}/complete` | Mark order as completed | BackOfHouse |
+| PUT | `/api/v1/fulfillment/tasks/{task_id}/cancel` | Cancel fulfillment task | BackOfHouse |
 
 **Total: 7 APIs**
 
@@ -259,16 +259,16 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 
 ---
 
-## 10. Inventory Management APIs (Admin)
+## 10. BackOfHouse (stock) Management APIs (Admin)
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
-| GET | `/api/v1/inventory/items` | List inventory items (with filters: store, product) | Admin |
-| GET | `/api/v1/inventory/items/{item_id}` | Get inventory item details | Admin |
-| PUT | `/api/v1/inventory/items/{item_id}` | Update inventory (on_hand_qty, reorder_level) | Admin |
-| POST | `/api/v1/inventory/items/{item_id}/adjust` | Record inventory adjustment (movement) | Admin |
-| GET | `/api/v1/inventory/movements` | List inventory movements (with filters: product, date range) | Admin |
-| GET | `/api/v1/products/{product_id}/inventory` | Get product inventory status | Admin/Cashier |
+| GET | `/api/v1/backofhouse/items` | List BOH/stock items (with filters: store, product) | Admin |
+| GET | `/api/v1/backofhouse/items/{item_id}` | Get BOH item details | Admin |
+| PUT | `/api/v1/backofhouse/items/{item_id}` | Update BOH item (on_hand_qty, reorder_level) | Admin |
+| POST | `/api/v1/backofhouse/items/{item_id}/adjust` | Record BOH adjustment (movement) | Admin |
+| GET | `/api/v1/backofhouse/movements` | List BOH movements (with filters: product, date range) | Admin |
+| GET | `/api/v1/backofhouse/products/{product_id}/stock` | Get product stock status | Admin/Cashier |
 
 **Total: 6 APIs**
 
@@ -300,7 +300,7 @@ This document summarizes all API endpoints required for MiniStore Standard (Phas
 | Order Management | 14 |
 | Fulfillment / Preparation | 7 |
 | Payment Management | 6 |
-| Inventory Management | 6 |
+| BackOfHouse (stock) Management | 6 |
 | Reporting | 4 |
 | **TOTAL** | **117 APIs** |
 

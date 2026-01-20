@@ -54,7 +54,7 @@ const Pos = () => {
     try {
       const [catRes, prodRes, tabs, storeRes, pendingRes, discRes] = await Promise.all([
         categoryService.list({ store_id: storeId, is_active: true, language }),
-        productService.list({ store_id: storeId, is_active: true, language, limit: 100, include_inventory: true }),
+        productService.list({ store_id: storeId, is_active: true, language, limit: 100, include_backofhouse: true }),
         storeService.getTables(storeId),
         storeService.get(storeId),
         orderService.list({ store_id: storeId, status: 'Pending for Bill', limit: 1 }),
@@ -85,7 +85,7 @@ const Pos = () => {
           is_active: true,
           language,
           limit: 100,
-          include_inventory: true,
+          include_backofhouse: true,
           search: (search || '').trim() || undefined,
           category_id: categoryId || undefined,
         });

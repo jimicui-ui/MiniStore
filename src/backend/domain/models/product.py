@@ -29,8 +29,8 @@ class Product(Base):
     translations = relationship("ProductTranslation", back_populates="product", cascade="all, delete-orphan")
     options = relationship("ProductOption", back_populates="product", cascade="all, delete-orphan")
     order_items = relationship("OrderItem", back_populates="product")
-    inventory_item = relationship("InventoryItem", back_populates="product", uselist=False)
-    inventory_movements = relationship("InventoryMovement", back_populates="product")
+    backofhouse_item = relationship("BackOfHouseItem", back_populates="product", uselist=False)
+    backofhouse_movements = relationship("BackOfHouseMovement", back_populates="product")
 
 
 class ProductTranslation(Base):

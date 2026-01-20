@@ -49,7 +49,7 @@ def seed_data():
         roles_data = [
             {"name": "Admin"},
             {"name": "Cashier"},
-            {"name": "InventoryStaff"},
+            {"name": "BackOfHouseStaff"},
         ]
         
         created_roles = {}

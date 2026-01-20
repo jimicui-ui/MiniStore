@@ -13,7 +13,7 @@ MiniStore is a lightweight retail ordering and in-store operation system that su
 - All **Pro-only features must be optional** and must not block Standard flows.
 
 ### 3) Release Approach
-- **Phase 1**: Implement **Standard** end-to-end across **Admin, Cashier, and Inventory portals** and backend services. Customer Order Portal is deferred to future phase.
+- **Phase 1**: Implement **Standard** end-to-end across **Admin, Cashier, and BackOfHouse portals** and backend services. Customer Order Portal is deferred to future phase.
 - **Phase 2**: Implement Customer Order Portal (in-store self-ordering functionality).
 - **Phase 3+**: Add Pro features incrementally while keeping Standard stable.
 
@@ -34,7 +34,7 @@ Focus: store configuration and management.
 - **Receipt generation**: generate and view receipts for orders (plain text for receipt printers, HTML for web display).
 
 #### 4.2 Customer Order Portal (Future / To Be Done)
-**Status**: Deferred to future phase. Focus for Phase 1 is on Admin, Cashier, and Inventory portals.
+**Status**: Deferred to future phase. Focus for Phase 1 is on Admin, Cashier, and BackOfHouse portals.
 
 **Planned Features** (for future implementation):
 - Browse products and view details.
@@ -58,10 +58,10 @@ Focus: in-store cashier flow (like a supermarket cashier).
 - Process payments and generate receipts for customers (plain text for receipt printers, HTML for web display).
 - **Refunds and voids**: process refunds and void payments for orders. **Permissions**: Only Admin and Cashier roles can process refunds/voids. **Workflow**: Refunds can be full or partial, must record reason, and update order/payment status accordingly.
 
-#### 4.4 Inventory / Process Portal (Standard)
+#### 4.4 BackOfHouse / Process Portal (Standard)
 Focus: back-of-store fulfillment workflow.
 - View incoming orders to prepare.
-- **Multi-language support**: inventory staff can switch language (English, French, Chinese). Product names and UI labels displayed in selected language (translated content from backend API).
+- **Multi-language support**: BackOfHouse staff can switch language (English, French, Chinese). Product names and UI labels displayed in selected language (translated content from backend API).
 - **Item-level status tracking**: Track preparation status for each item (pending → start_making → item_done → ready_for_pickup).
 - Manage preparation steps for each item.
 - Mark items as prepared and ready for pickup.
@@ -76,7 +76,7 @@ The Pro edition will extend Standard with (non-exhaustive):
 
 ### 6) Architecture & Technology Constraints
 - **Frontend**: React
-  - Separate frontends/areas for Admin, Customer, Cashier, Inventory (implementation may be multi-app or single app with role-based routing; decision TBD).
+  - Separate frontends/areas for Admin, Customer, Cashier, BackOfHouse (implementation may be multi-app or single app with role-based routing; decision TBD).
   - **Responsive Design**: All frontend portals must implement responsive design using modern CSS techniques (CSS Grid, Flexbox, media queries) to support desktop, tablet, and mobile devices.
 - **Backend services**: Python (API-first)
 - **Database**: **Microsoft SQL Server (MSSQL)**.
@@ -96,7 +96,7 @@ Suggested structure (adjustable later):
   - `src/frontend/admin/` (Admin Portal)
   - `src/frontend/customer/` (Customer Order Portal)
   - `src/frontend/cashier/` (Cashier Portal)
-  - `src/frontend/inventory/` (Inventory/Process Portal)
+  - `src/frontend/backofhouse/` (BackOfHouse/Process Portal)
 - `src/backend/`
   - `src/backend/api/` (Python API service)
   - `src/backend/domain/` (shared business logic, models)
@@ -104,7 +104,7 @@ Suggested structure (adjustable later):
   - `src/backend/tests/` (separate test project; API tests, unit tests, integration tests)
 
 ### 7) Cross-Cutting Requirements (Applies to all portals)
-- **Authentication & authorization**: role-based access (roles TBD; at minimum: Admin, Cashier, Inventory Staff).
+- **Authentication & authorization**: role-based access (roles TBD; at minimum: Admin, Cashier, BackOfHouseStaff).
 - **Multi-language support**: all portals support language switching (English, French, Chinese). Translations are managed by admin and served by backend APIs. Default language is English.
 - **Responsive design**: all portals must support responsive design and work across multiple device types:
   - **Desktop**: Full-featured experience (1920px, 1366px, 1280px and above)
@@ -114,7 +114,7 @@ Suggested structure (adjustable later):
   - Touch-friendly interfaces for tablet and mobile devices
 - **Auditability**: track key changes (product/discount/order status changes) (detail TBD).
 - **Order lifecycle consistency**: single source of truth for order states shared across portals.
-- **Usability**: fast workflows for cashier and inventory; minimal clicks for common tasks.
+- **Usability**: fast workflows for cashier and BackOfHouse; minimal clicks for common tasks.
 
 **Note**: Customer Order Portal (Phase 2) will also follow these cross-cutting requirements when implemented.
 
@@ -144,9 +144,9 @@ To fully support typical small businesses (especially restaurants/coffee shops),
 - **Daily operations**
   - **[Standard]** Basic day-end / order summary report, **store hours configuration and validation** (prevent orders outside operating hours)
   - **[Pro/Future]** Cash drawer shifts (open/close, float, payouts), advanced audits
-- **Inventory depth**
+- **Stock (BOH) depth**
   - **[Standard]** Product availability and simple stock (if applicable)
-  - **[Pro/Future]** Ingredient-level inventory, waste/spoilage, purchasing/receiving
+  - **[Pro/Future]** Ingredient-level stock, waste/spoilage, purchasing/receiving
 
 ### 8) Out of Scope (for now; may change later)
 - Full Pro features (payments, membership, advanced customization) are **not** part of Standard Phase 1 unless explicitly added later.
@@ -156,7 +156,7 @@ To fully support typical small businesses (especially restaurants/coffee shops),
 This main document is the scope guide. Detailed requirements for each subsystem will live in separate files (names can be adjusted later):
 - `doc/requirement.admin.md` ✓ (Complete)
 - `doc/requirement.cashier.md` ✓ (Complete)
-- `doc/requirement.inventory.md` ✓ (Complete)
+- `doc/requirement.backofhouse.md` ✓ (Complete)
 - `doc/requirement.backend.md` ✓ (Complete - API, data model, integrations, deployment)
 - `doc/requirement.api.summary.md` ✓ (Complete - API endpoints summary)
 - `doc/requirement.customer.md` (Future - Customer Order Portal deferred to future phase)

@@ -24,7 +24,7 @@ from tests.fixtures.database import (  # noqa: F401
     test_store,
     test_role_admin,
     test_role_cashier,
-    test_role_inventory,
+    test_role_backofhouse,
     test_admin_user,
     test_cashier_user,
     test_category,

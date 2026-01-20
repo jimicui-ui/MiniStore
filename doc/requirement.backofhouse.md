@@ -1,10 +1,10 @@
-## MiniStore — Inventory / Process Portal Requirements (Standard)
+## MiniStore — BackOfHouse / Process Portal Requirements (Standard)
 
 ### 1) Purpose
-This document defines the detailed requirements for the **Inventory / Process Portal** of MiniStore Standard (Phase 1). The Inventory Portal is the primary interface for back-of-store staff (kitchen, bar, preparation areas) to view incoming orders, manage preparation workflow, mark orders as ready, and complete fulfillment tasks. It is designed for efficient order fulfillment operations in restaurants, coffee shops, and similar businesses.
+This document defines the detailed requirements for the **BackOfHouse / Process Portal** of MiniStore Standard (Phase 1). The BackOfHouse Portal is the primary interface for back-of-store staff (kitchen, bar, preparation areas) to view incoming orders, manage preparation workflow, mark orders as ready, and complete fulfillment tasks. It is designed for efficient order fulfillment operations in restaurants, coffee shops, and similar businesses.
 
 ### 2) Scope
-The Inventory Portal provides operational capabilities for:
+The BackOfHouse Portal provides operational capabilities for:
 - Viewing pending orders (orders in "New" status waiting to be prepared)
 - Marking orders as "working" (assigns order to current user, changes status to "Preparing")
 - Managing item-level preparation workflow
@@ -17,15 +17,15 @@ The Inventory Portal provides operational capabilities for:
 ### 3) Authentication & Access Control
 
 #### 3.1 Authentication
-- **Login**: Inventory staff authenticate using email/username and password
+- **Login**: BackOfHouse staff authenticate using email/username and password
 - **Session Management**: JWT token-based authentication with refresh tokens
 - **Logout**: Secure logout that invalidates session/token
 - **Password Security**: Passwords must be hashed (bcrypt) and meet complexity requirements
 
 #### 3.2 Role-Based Access
-- **Inventory Staff Role**: Access to Inventory Portal features (view prep queue, manage fulfillment, update order status)
-- **Permissions**: Inventory staff can view orders, mark orders as "working" (auto-assigns to themselves), update item status, and complete fulfillment
-- **Order Status Updates**: Inventory staff can mark orders as "working" (changes status to "Preparing"), and system auto-updates to "Pending for Bill" when all items are ready
+- **BackOfHouseStaff Role**: Access to BackOfHouse Portal features (view prep queue, manage fulfillment, update order status)
+- **Permissions**: BackOfHouse staff can view orders, mark orders as "working" (auto-assigns to themselves), update item status, and complete fulfillment
+- **Order Status Updates**: BackOfHouse staff can mark orders as "working" (changes status to "Preparing"), and system auto-updates to "Pending for Bill" when all items are ready
 
 #### 3.3 API Endpoints
 - `POST /api/v1/auth/login` - User login
@@ -88,7 +88,7 @@ The prep queue displays all orders that need to be prepared, organized by status
 ## 5) Order Preparation Workflow
 
 ### 5.1 Preparation Process
-Inventory staff manage the preparation workflow from order receipt to completion.
+BackOfHouse staff manage the preparation workflow from order receipt to completion.
 
 #### 5.1.1 Starting Preparation (Mark as "Working")
 - **View Pending Orders**: User sees all orders in "New" status (pending orders)
@@ -103,7 +103,7 @@ Inventory staff manage the preparation workflow from order receipt to completion
 #### 5.1.2 Task Assignment
 - **Auto-Assignment**: When user marks order as "working", order is automatically assigned to that user
 - **Assignment Tracking**: Track which staff member is working on which order
-- **Reassignment**: Admin/Inventory staff can reassign order to different staff member if needed
+- **Reassignment**: Admin/BackOfHouse staff can reassign order to different staff member if needed
 - **My Orders View**: User can filter to see only orders assigned to them
 
 #### 5.1.3 Preparation Status
@@ -121,12 +121,12 @@ Inventory staff manage the preparation workflow from order receipt to completion
   - **start_making**: Item preparation has started
   - **item_done**: Item preparation is complete
   - **ready_for_pickup**: Item is ready for customer pickup
-- **Item Status Workflow**: 
+- **Item Status Workflow**:
   1. Item starts in `pending` status when order is created
   2. Staff marks item as `start_making` when they begin preparing it
   3. Staff marks item as `item_done` when preparation is complete
   4. Staff marks item as `ready_for_pickup` when item is ready for customer
-- **Order Status Auto-Update**: 
+- **Order Status Auto-Update**:
   - When ALL items in an order reach `ready_for_pickup` status, order status automatically changes to **"Pending for Bill"**
   - Cashier portal will show order as "Pending for Bill" and ready for payment
 - **Item Prep Stations**: Items can be assigned to different prep stations (kitchen, bar, etc.)
@@ -143,7 +143,7 @@ Inventory staff manage the preparation workflow from order receipt to completion
 ## 6) Item-Level Status Management
 
 ### 6.1 Item Status Workflow
-Inventory staff manage the preparation status of each individual item in an order.
+BackOfHouse staff manage the preparation status of each individual item in an order.
 
 #### 6.1.1 Start Making Item
 - **After Order is "Working"**: Once order is marked as "working" and assigned to user, user can start preparing individual items
@@ -235,10 +235,10 @@ Orders and items can be assigned to different prep stations (e.g., kitchen, bar)
 ## 10) Order Status Management
 
 ### 10.1 Status Updates
-Inventory staff can update order status as part of fulfillment workflow.
+BackOfHouse staff can update order status as part of fulfillment workflow.
 
 #### 10.1.1 Status Transitions
-- **Valid Transitions**: 
+- **Valid Transitions**:
   - New → Preparing (when first item starts)
   - Preparing → Pending for Bill (auto-update when all items ready)
   - Pending for Bill → Paid (when payment processed by cashier)
@@ -266,7 +266,7 @@ Inventory staff can update order status as part of fulfillment workflow.
 ## 11) Multi-Language Support
 
 ### 11.1 Language Configuration
-Inventory staff can switch language for better understanding of order items.
+BackOfHouse staff can switch language for better understanding of order items.
 
 #### 11.1.1 Supported Languages
 - **English (en)**: Default language
@@ -299,7 +299,7 @@ Inventory staff can switch language for better understanding of order items.
 ## 12) UI/UX Requirements
 
 ### 12.1 General Requirements
-- **Responsive Design**: Inventory portal must support responsive design across all device types:
+- **Responsive Design**: BackOfHouse portal must support responsive design across all device types:
   - **Desktop** (1920px, 1366px, 1280px and above): Full-featured experience with multi-column order queue, detailed item views
   - **Tablet** (768px - 1024px): Optimized layout with touch-friendly status buttons, adjusted queue layout, suitable for kitchen/bar tablet mounts
   - **Mobile** (320px - 767px): Mobile-friendly interface with single-column queue, large status buttons, simplified item views
@@ -351,10 +351,10 @@ Inventory staff can switch language for better understanding of order items.
 ## 14) Integration Points
 
 ### 14.1 Backend APIs
-All Inventory Portal features are supported by REST APIs (see `requirement.api.summary.md` for complete list).
+All BackOfHouse Portal features are supported by REST APIs (see `requirement.api.summary.md` for complete list).
 
 ### 14.2 Database
-Inventory Portal operations interact with database tables as defined in `requirement.backend.md`:
+BackOfHouse Portal operations interact with database tables as defined in `requirement.backend.md`:
 - `orders`, `order_items`, `order_item_options`
 - `fulfillment_tasks` (prep queue)
 - `products`, `categories`, `product_options`, `product_option_values`
@@ -383,7 +383,7 @@ Inventory Portal operations interact with database tables as defined in `require
 
 ## 16) Summary
 
-The Inventory / Process Portal provides essential fulfillment capabilities for back-of-store staff to:
+The BackOfHouse / Process Portal provides essential fulfillment capabilities for back-of-store staff to:
 1. **View Prep Queue**: See all incoming orders that need to be prepared
 2. **Manage Preparation**: Start preparation, assign tasks, track progress
 3. **Mark Ready**: Indicate when orders are ready for customer pickup
@@ -393,4 +393,3 @@ The Inventory / Process Portal provides essential fulfillment capabilities for b
 7. **Support Multi-Language**: Switch language for better understanding of order items
 
 All features are supported by REST APIs, ensuring a robust and scalable solution for order fulfillment operations in restaurants, coffee shops, and similar businesses.
-
