@@ -121,7 +121,7 @@ class ReportingService:
         end_date: Optional[datetime] = None
     ) -> Dict[str, Any]:
         """Get sales report (revenue, tax, discounts)."""
-        query = self.db.query(Order).filter(Order.status.in_(["Paid", "Completed"]))
+        query = self.db.query(Order).filter(Order.status.in_(["Paid", "Completed", "Done"]))
         
         if store_id:
             query = query.filter(Order.store_id == store_id)

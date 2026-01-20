@@ -35,9 +35,9 @@ class PaymentService:
         if amount <= 0:
             raise ValidationError("Payment amount must be greater than 0")
         
-        # Check if order is already paid
-        if order.status == "Paid":
-            raise BusinessRuleError("Order is already paid")
+        # Check if order is already paid or fully served (Done)
+        if order.status in ["Paid", "Completed", "Done"]:
+            raise BusinessRuleError("Cannot add payment: order is already paid or fully served")
         
         # Validate method
         valid_methods = ["cash", "card", "other"]
@@ -64,9 +64,11 @@ class PaymentService:
         total_paid = sum((p.amount for p in existing_paid), Decimal("0")) + amount
         order_total = Decimal(str(order.total_amount)) if order.total_amount is not None else Decimal("0")
 
-        # Set order status to Paid when the order is fully paid
+        # Set order status when the order is fully paid:
+        # - If order was "Pending for Bill" (Pay from Pending Orders / Order Detail), set "Done" (fully served).
+        # - Otherwise (e.g. "Submit with paid" from POS, order was "New"), set "Paid".
         if total_paid >= order_total:
-            order.status = "Paid"
+            order.status = "Done" if order.status == "Pending for Bill" else "Paid"
 
         self.db.commit()
         self.db.refresh(payment)

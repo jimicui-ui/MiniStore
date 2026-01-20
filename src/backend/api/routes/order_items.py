@@ -50,7 +50,7 @@ async def update_order_item(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order item not found")
 
     order = item.order
-    if order.status in ["Paid", "Completed", "Cancelled"]:
+    if order.status in ["Paid", "Completed", "Cancelled", "Done"]:
         raise BusinessRuleError(f"Cannot modify item in order with status: {order.status}")
 
     service = OrderService(db)

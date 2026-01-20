@@ -92,6 +92,7 @@ const OrdersList = () => {
       [ORDER_STATUS.PAID]: 'badge-paid',
       [ORDER_STATUS.COMPLETED]: 'badge-completed',
       [ORDER_STATUS.CANCELLED]: 'badge-cancelled',
+      [ORDER_STATUS.DONE]: 'badge-done',
     };
     return statusClasses[status] || 'badge-default';
   };
@@ -188,6 +189,7 @@ const OrdersList = () => {
               { value: ORDER_STATUS.PAID, label: ORDER_STATUS.PAID },
               { value: ORDER_STATUS.COMPLETED, label: ORDER_STATUS.COMPLETED },
               { value: ORDER_STATUS.CANCELLED, label: ORDER_STATUS.CANCELLED },
+              { value: ORDER_STATUS.DONE, label: ORDER_STATUS.DONE },
             ]}
           />
           <Select

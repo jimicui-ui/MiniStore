@@ -19,6 +19,7 @@
 .order-status.status-paid { background: #ccfbf1; color: #0f766e; }
 .order-status.status-completed { background: #d1fae5; color: #065f46; }
 .order-status.status-cancelled { background: #fee2e2; color: #991b1b; }
+.order-status.status-done { background: #e0e7ff; color: #3730a3; }
 .order-card-meta { display: flex; justify-content: space-between; font-size: 0.8125rem; color: #6b7280; }
 .order-card-customer { font-size: 0.8125rem; color: #4b5563; margin-top: 0.25rem; }
 

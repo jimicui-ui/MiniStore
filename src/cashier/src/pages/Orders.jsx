@@ -6,7 +6,7 @@ import { orderService } from '../services/orders';
 import { formatMoney, formatDate } from '../utils/formatting';
 import './Orders.css';
 
-const STATUSES = ['', 'New', 'Preparing', 'Pending for Bill', 'Paid', 'Completed', 'Cancelled'];
+const STATUSES = ['', 'New', 'Preparing', 'Pending for Bill', 'Paid', 'Completed', 'Cancelled', 'Done'];
 
 // Local date (YYYY-MM-DD) so "today" matches the user's calendar; backend uses store TZ for the range
 const todayStr = () => {

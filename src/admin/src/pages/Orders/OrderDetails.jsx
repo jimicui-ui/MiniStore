@@ -115,6 +115,7 @@ const OrderDetails = () => {
       [ORDER_STATUS.PAID]: 'badge-paid',
       [ORDER_STATUS.COMPLETED]: 'badge-completed',
       [ORDER_STATUS.CANCELLED]: 'badge-cancelled',
+      [ORDER_STATUS.DONE]: 'badge-done',
     };
     return statusClasses[status] || 'badge-default';
   };
@@ -158,7 +159,7 @@ const OrderDetails = () => {
           >
             Update Status
           </Button>
-          {order.status !== ORDER_STATUS.CANCELLED && order.status !== ORDER_STATUS.COMPLETED && (
+          {order.status !== ORDER_STATUS.CANCELLED && order.status !== ORDER_STATUS.COMPLETED && order.status !== ORDER_STATUS.DONE && (
             <Button variant="danger" onClick={handleCancelOrder} disabled={updating}>
               Cancel Order
             </Button>
@@ -339,6 +340,7 @@ const OrderDetails = () => {
             { value: ORDER_STATUS.PAID, label: ORDER_STATUS.PAID },
             { value: ORDER_STATUS.COMPLETED, label: ORDER_STATUS.COMPLETED },
             { value: ORDER_STATUS.CANCELLED, label: ORDER_STATUS.CANCELLED },
+            { value: ORDER_STATUS.DONE, label: ORDER_STATUS.DONE },
           ]}
         />
       </Modal>

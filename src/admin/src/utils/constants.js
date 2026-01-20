@@ -8,6 +8,7 @@ export const ORDER_STATUS = {
   PAID: 'Paid',
   COMPLETED: 'Completed',
   CANCELLED: 'Cancelled',
+  DONE: 'Done',
 };
 
 /**

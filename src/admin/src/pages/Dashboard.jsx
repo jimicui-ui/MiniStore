@@ -75,6 +75,7 @@ const Dashboard = () => {
       [ORDER_STATUS.PAID]: 'badge-paid',
       [ORDER_STATUS.COMPLETED]: 'badge-completed',
       [ORDER_STATUS.CANCELLED]: 'badge-cancelled',
+      [ORDER_STATUS.DONE]: 'badge-done',
     };
     return statusClasses[status] || 'badge-default';
   };

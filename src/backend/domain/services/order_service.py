@@ -278,7 +278,7 @@ class OrderService:
         order = self.get_order(order_id)
         
         # Check if order can be modified
-        if order.status in ["Paid", "Completed", "Cancelled"]:
+        if order.status in ["Paid", "Completed", "Cancelled", "Done"]:
             raise BusinessRuleError(f"Cannot modify order with status: {order.status}")
         
         if customer_name is not None:
@@ -312,23 +312,23 @@ class OrderService:
         """Update order status with validation."""
         order = self.get_order(order_id)
         
-        valid_statuses = ["New", "Preparing", "Pending for Bill", "Paid", "Completed", "Cancelled"]
+        valid_statuses = ["New", "Preparing", "Pending for Bill", "Paid", "Completed", "Cancelled", "Done"]
         if new_status not in valid_statuses:
             raise ValidationError(f"Invalid status. Valid statuses: {valid_statuses}")
         
-        # Business rule: Can't change status if already Paid/Completed/Cancelled
-        if order.status in ["Paid", "Completed", "Cancelled"]:
+        # Business rule: Can't change status from Completed/Cancelled/Done (terminal). Paid can go to Completed or Done.
+        if order.status in ["Completed", "Cancelled", "Done"]:
             raise BusinessRuleError(f"Cannot change status from {order.status}")
         
-        # Validate status transitions. Allow flexible moves between New/Preparing/Pending for Bill
-        # for cashier workflows (e.g. Pending Orders page); Paid/Completed/Cancelled remain constrained.
+        # Validate status transitions. Paid can go to Done (fully served) or Completed.
         valid_transitions = {
             "New": ["Preparing", "Pending for Bill", "Cancelled"],
             "Preparing": ["New", "Pending for Bill", "Cancelled"],
             "Pending for Bill": ["New", "Preparing", "Paid", "Cancelled"],
-            "Paid": ["Completed"],
+            "Paid": ["Completed", "Done"],
             "Completed": [],  # Terminal state
-            "Cancelled": []  # Terminal state
+            "Cancelled": [],  # Terminal state
+            "Done": [],  # Terminal state
         }
         
         allowed_next = valid_transitions.get(order.status, [])
@@ -344,7 +344,7 @@ class OrderService:
         """Cancel an order."""
         order = self.get_order(order_id)
         
-        if order.status in ["Paid", "Completed"]:
+        if order.status in ["Paid", "Completed", "Done"]:
             raise BusinessRuleError(f"Cannot cancel order with status: {order.status}")
         
         order.status = "Cancelled"
@@ -361,7 +361,7 @@ class OrderService:
         order = self.get_order(order_id)
         
         # Check if order can be modified
-        if order.status in ["Paid", "Completed", "Cancelled"]:
+        if order.status in ["Paid", "Completed", "Cancelled", "Done"]:
             raise BusinessRuleError(f"Cannot add items to order with status: {order.status}")
         
         # If order is "Pending for Bill", change status back to "Preparing"
@@ -435,7 +435,7 @@ class OrderService:
         order = self.get_order(order_id)
         
         # Check if order can be modified
-        if order.status in ["Paid", "Completed", "Cancelled"]:
+        if order.status in ["Paid", "Completed", "Cancelled", "Done"]:
             raise BusinessRuleError(f"Cannot remove items from order with status: {order.status}")
         
         order_item = self.db.query(OrderItem).filter(
@@ -789,7 +789,7 @@ class OrderService:
         # Check if all items are ready for pickup
         all_ready = all(item.status == "ready_for_pickup" for item in items)
         
-        if all_ready and order.status not in ["Paid", "Completed", "Cancelled"]:
+        if all_ready and order.status not in ["Paid", "Completed", "Cancelled", "Done"]:
             order.status = "Pending for Bill"
     
     def _is_store_open(self, store: Store) -> bool:

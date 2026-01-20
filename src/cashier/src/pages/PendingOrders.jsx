@@ -16,8 +16,10 @@ const ITEM_STATUS_OPTS = [
   { value: 'item_done', label: 'Done' },
 ];
 
-const ORDER_STATUS_OPTS = ['New', 'Preparing', 'Pending for Bill'];
-const PENDING_ONLY = ['New', 'Preparing', 'Pending for Bill'];
+const ORDER_STATUS_OPTS = ['New', 'Preparing', 'Pending for Bill', 'Paid', 'Done'];
+const PENDING_ONLY = ['New', 'Preparing', 'Pending for Bill', 'Paid'];
+/** Statuses that must never appear on Pending Orders (excluded from list and API). */
+const EXCLUDED_FROM_PENDING = ['Cancelled', 'Done', 'Completed'];
 
 const PendingOrders = () => {
   const { user } = useAuth();
@@ -36,14 +38,14 @@ const PendingOrders = () => {
       const [res, tabs] = await Promise.all([
         orderService.list({
           store_id: storeId,
-          status_in: 'New,Preparing,Pending for Bill',
+          status_in: 'New,Preparing,Pending for Bill,Paid',
           include_items: true,
           limit: 50,
         }),
         storeService.getTables(storeId),
       ]);
       const raw = Array.isArray(res?.data) ? res.data : (res?.data ?? []);
-      setList(raw.filter((o) => PENDING_ONLY.includes(o.status)));
+      setList(raw.filter((o) => o.status && PENDING_ONLY.includes(o.status) && !EXCLUDED_FROM_PENDING.includes(o.status)));
       setTables(Array.isArray(tabs) ? tabs : []);
     } catch (e) {
       showError(e.response?.data?.error?.message || e.message || 'Failed to load pending orders');
@@ -87,7 +89,7 @@ const PendingOrders = () => {
   return (
     <div className="pending-orders-page">
       <h1 className="page-title">Pending Orders</h1>
-      <p className="pending-orders-intro">Update item and order status. When an order is <strong>Pending for Bill</strong>, use <strong>Pay</strong> to process payment.</p>
+      <p className="pending-orders-intro">Update item and order status. When an order is <strong>Pending for Bill</strong>, use <strong>Pay</strong> to process payment. For <strong>Paid</strong> orders, set status to <strong>Done</strong> when fully served—the order will then be removed from this list.</p>
 
       {loading ? (
         <div className="pending-orders-loading">Loading...</div>
@@ -134,7 +136,7 @@ const PendingOrders = () => {
                     disabled={updating === `order-${o.id}`}
                     aria-label="Order status"
                   >
-                    {ORDER_STATUS_OPTS.map((s) => (
+                    {ORDER_STATUS_OPTS.filter((s) => s !== 'Done' || o.status === 'Paid').map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
@@ -142,6 +144,9 @@ const PendingOrders = () => {
 
                 {o.status === 'Pending for Bill' && (
                   <Link to={`/orders/${o.id}`} className="btn-pay-pending">Pay</Link>
+                )}
+                {o.status === 'Paid' && (
+                  <Link to={`/orders/${o.id}`} className="btn-view-pending">View</Link>
                 )}
               </div>
             </div>

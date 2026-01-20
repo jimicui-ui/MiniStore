@@ -179,6 +179,11 @@
   color: #991b1b;
 }
 
+.badge-done {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
 .badge-default {
   background: #f3f4f6;
   color: #6b7280;
