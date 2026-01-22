@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { orderService } from '../services/orders';
 import { storeService } from '../services/stores';
-import { formatDate } from '../utils/formatting';
+import { formatDate, formatTime } from '../utils/formatting';
 import './PendingOrders.css';
 
 const ORDER_TYPE_LABEL = { 'walk-in': 'Walk-in', 'dine-in': 'Dine-in', 'takeaway': 'Takeaway', 'pickup': 'Pickup' };
@@ -30,6 +30,7 @@ const PendingOrders = () => {
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(null); // 'order-{id}' | 'item-{id}'
+  const [lastRefresh, setLastRefresh] = useState(new Date());
 
   const load = useCallback(async () => {
     if (!storeId) return;
@@ -47,6 +48,7 @@ const PendingOrders = () => {
       const raw = Array.isArray(res?.data) ? res.data : (res?.data ?? []);
       setList(raw.filter((o) => o.status && PENDING_ONLY.includes(o.status) && !EXCLUDED_FROM_PENDING.includes(o.status)));
       setTables(Array.isArray(tabs) ? tabs : []);
+      setLastRefresh(new Date());
     } catch (e) {
       showError(e.response?.data?.error?.message || e.message || 'Failed to load pending orders');
     } finally {
@@ -54,7 +56,12 @@ const PendingOrders = () => {
     }
   }, [storeId, showError]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    // Auto-refresh every 10 seconds to get updates from BOH
+    const interval = setInterval(load, 10000);
+    return () => clearInterval(interval);
+  }, [load]);
 
   const handleOrderStatusChange = async (orderId, newStatus) => {
     const key = `order-${orderId}`;
@@ -86,10 +93,39 @@ const PendingOrders = () => {
 
   if (!storeId) return <div className="pending-orders-loading">Loading...</div>;
 
+  const handleRefresh = () => {
+    load();
+  };
+
   return (
     <div className="pending-orders-page">
-      <h1 className="page-title">Pending Orders</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <h1 className="page-title" style={{ margin: 0 }}>Pending Orders</h1>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <span style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+            Last updated: {formatTime(lastRefresh)}
+          </span>
+          <button 
+            onClick={handleRefresh} 
+            disabled={loading}
+            style={{
+              padding: '0.5rem 1rem',
+              background: '#2563eb',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '0.375rem',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              opacity: loading ? 0.6 : 1
+            }}
+          >
+            {loading ? 'Refreshing...' : 'Refresh'}
+          </button>
+        </div>
+      </div>
       <p className="pending-orders-intro">Update item and order status. When an order is <strong>Pending for Bill</strong>, use <strong>Pay</strong> to process payment. For <strong>Paid</strong> orders, set status to <strong>Done</strong> when fully served—the order will then be removed from this list.</p>
+      <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.5rem', marginBottom: '1rem' }}>
+        This page auto-refreshes every 10 seconds to show updates from Back of House.
+      </p>
 
       {loading ? (
         <div className="pending-orders-loading">Loading...</div>

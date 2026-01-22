@@ -1,0 +1,136 @@
+.prep-queue-page {
+  padding: 1rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.prep-queue-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-link {
+  padding: 0.5rem 1rem;
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 0.875rem;
+  border-radius: 0.375rem;
+}
+
+.btn-link:hover {
+  background: #eff6ff;
+}
+
+.refresh-time {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.btn-refresh {
+  padding: 0.5rem 1rem;
+  background: #6b7280;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.btn-refresh:hover:not(:disabled) {
+  opacity: 0.95;
+}
+
+.btn-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.filters-bar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.filter-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
+
+.filter-checkboxes {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.filter-checkboxes label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.filter-group select {
+  padding: 0.4rem 0.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  background: #fff;
+}
+
+.prep-queue-loading,
+.prep-queue-empty {
+  padding: 3rem;
+  text-align: center;
+  color: #6b7280;
+}
+
+.prep-queue-empty p {
+  margin: 0.5rem 0;
+}
+
+.prep-queue-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .prep-queue-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 1280px) {
+  .prep-queue-grid {
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  }
+}
