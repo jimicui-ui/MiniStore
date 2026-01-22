@@ -5,12 +5,12 @@ const API_VERSION = import.meta.env.VITE_API_VERSION || 'v1';
 
 export const getApiBaseUrl = () => API_BASE_URL;
 
-const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const SESSION_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 const SESSION_ACTIVITY_KEY = 'session_last_activity';
 
 /**
- * Check if session has timed out (30 min idle). If expired: clear tokens, redirect to /login, return false.
+ * Check if session has timed out (24 hours idle). If expired: clear tokens, redirect to /login, return false.
  * Otherwise update last-activity and return true. Skips check for /auth/login.
  */
 export function checkAndUpdateSessionActivity(opts = {}) {

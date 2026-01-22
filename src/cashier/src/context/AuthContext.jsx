@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }) => {
     const r = await authService.login(email, password);
     setUser(r.user);
     setIsAuthenticated(true);
-    checkAndUpdateSessionActivity({}); // seed 30min session window
+    checkAndUpdateSessionActivity({}); // seed 24 hour session window
     return r;
   };
 
@@ -56,7 +56,7 @@ export const AuthProvider = ({ children }) => {
     setIsAuthenticated(false);
   };
 
-  // On any user activity, refresh session last-activity (throttled). If already past 30min, redirect to login.
+  // On any user activity, refresh session last-activity (throttled). If already past 24 hours, redirect to login.
   const activityThrottleRef = useRef(0);
   useEffect(() => {
     if (!isAuthenticated) return;
