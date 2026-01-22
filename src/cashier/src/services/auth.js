@@ -12,6 +12,7 @@ export const authService = {
     try { await apiClient.post('/auth/logout'); } catch (_) { /* ignore */ }
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
+    sessionStorage.removeItem('session_last_activity');
   },
 
   getCurrentUser: async () => apiClient.get('/auth/me'),

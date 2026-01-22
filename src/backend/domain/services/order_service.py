@@ -336,6 +336,13 @@ class OrderService:
             raise BusinessRuleError(f"Invalid status transition from {order.status} to {new_status}")
         
         order.status = new_status
+        
+        # When order status changes to "Done", update all items to "done" status
+        if new_status == "Done":
+            for item in order.items:
+                if item.status != "done":
+                    item.status = "done"
+        
         self.db.commit()
         self.db.refresh(order)
         return order
@@ -515,7 +522,7 @@ class OrderService:
         if not order_item:
             raise NotFoundError("OrderItem", item_id)
         
-        valid_statuses = ["pending", "start_making", "item_done", "ready_for_pickup"]
+        valid_statuses = ["pending", "start_making", "item_done", "ready_for_pickup", "done"]
         if status not in valid_statuses:
             raise ValidationError(f"Invalid item status: {status}. Valid statuses: {valid_statuses}")
         

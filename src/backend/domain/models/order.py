@@ -57,7 +57,7 @@ class OrderItem(Base):
     line_total = Column(Numeric(10, 2), nullable=False)
     notes = Column(Text, nullable=True)
     prep_station = Column(String(100), nullable=True)  # e.g., kitchen/bar
-    status = Column(String(20), nullable=False, default="pending", index=True)  # pending/start_making/item_done/ready_for_pickup
+    status = Column(String(20), nullable=False, default="pending", index=True)  # pending/start_making/item_done/ready_for_pickup/done
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
     ready_at = Column(DateTime, nullable=True)
