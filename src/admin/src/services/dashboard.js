@@ -6,31 +6,25 @@ export const dashboardService = {
    * This aggregates data from various endpoints
    */
   getDashboardStats: async (storeId) => {
-    // For now, we'll fetch data from reports endpoint
-    // In the future, we might have a dedicated dashboard stats endpoint
     try {
+      const firstDay = new Date();
+      firstDay.setDate(1);
+      const dateFrom = firstDay.toISOString().split('T')[0];
+      const dateTo = new Date().toISOString().split('T')[0];
       const [ordersSummary, salesReport] = await Promise.all([
         apiClient.get('/reports/orders/summary', {
-          params: {
-            store_id: storeId,
-            date_from: new Date(new Date().setDate(1)).toISOString().split('T')[0], // First day of month
-            date_to: new Date().toISOString().split('T')[0], // Today
-          },
+          params: { store_id: storeId, start_date: dateFrom, end_date: dateTo },
         }),
         apiClient.get('/reports/sales', {
-          params: {
-            store_id: storeId,
-            date_from: new Date(new Date().setDate(1)).toISOString().split('T')[0],
-            date_to: new Date().toISOString().split('T')[0],
-          },
+          params: { store_id: storeId, start_date: dateFrom, end_date: dateTo },
         }),
       ]);
 
       return {
-        totalOrders: ordersSummary.data?.total_orders || 0,
-        totalRevenue: salesReport.data?.total_revenue || 0,
-        totalTax: salesReport.data?.total_tax || 0,
-        totalDiscounts: salesReport.data?.total_discounts || 0,
+        totalOrders: ordersSummary?.total_orders ?? 0,
+        totalRevenue: salesReport?.total_revenue ?? 0,
+        totalTax: salesReport?.total_tax ?? 0,
+        totalDiscounts: salesReport?.total_discounts ?? 0,
       };
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
@@ -51,24 +45,16 @@ export const dashboardService = {
       const today = new Date().toISOString().split('T')[0];
       const [ordersSummary, salesReport] = await Promise.all([
         apiClient.get('/reports/orders/summary', {
-          params: {
-            store_id: storeId,
-            date_from: today,
-            date_to: today,
-          },
+          params: { store_id: storeId, start_date: today, end_date: today },
         }),
         apiClient.get('/reports/sales', {
-          params: {
-            store_id: storeId,
-            date_from: today,
-            date_to: today,
-          },
+          params: { store_id: storeId, start_date: today, end_date: today },
         }),
       ]);
 
       return {
-        todayOrders: ordersSummary.data?.total_orders || 0,
-        todayRevenue: salesReport.data?.total_revenue || 0,
+        todayOrders: ordersSummary?.total_orders ?? 0,
+        todayRevenue: salesReport?.total_revenue ?? 0,
       };
     } catch (error) {
       console.error('Error fetching today summary:', error);

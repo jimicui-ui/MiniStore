@@ -35,16 +35,11 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
     dateTo: '',
     sortBy: 'time', // 'time', 'table'
   });
-  
-  console.log('PrepQueue initialized with filters:', filters, 'storeId:', storeId);
   const [prepStations, setPrepStations] = useState(['kitchen', 'bar']); // Will be populated from orders
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
   const loadOrders = useCallback(async () => {
-    if (!storeId) {
-      console.warn('No storeId available, cannot load orders');
-      return;
-    }
+    if (!storeId) return;
     setLoading(true);
     try {
       // Build order params
@@ -55,10 +50,6 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
         limit: 100,
         language,
       };
-      
-      console.log('Loading orders with params:', orderParams);
-      console.log('Status filter array:', filters.status);
-      console.log('Status filter string:', filters.status.join(','));
 
       // Add date range if provided
       if (filters.dateFrom) orderParams.from_date = filters.dateFrom;
@@ -88,57 +79,14 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
       }
       
       // Filter out empty or invalid order objects
-      // Backend might return empty objects {} if serialization fails
-      // Try to recover by fetching order details if we have an order_number
-      const validOrders = [];
-      for (const order of ordersList) {
-        if (!order || Object.keys(order).length === 0) {
-          console.warn('Found empty order object, skipping');
-          continue;
-        }
-        
-        // Check if order has required fields
-        const hasId = order.id;
-        const hasOrderNumber = order.order_number;
-        const hasStatus = order.status;
-        const hasStoreId = order.store_id;
-        
-        if (!hasId && !hasOrderNumber) {
-          console.warn('Order missing both id and order_number:', order);
-          continue;
-        }
-        
-        // If order is missing critical fields but has order_number, try to fetch it
-        if (hasOrderNumber && (!hasStatus || !hasStoreId)) {
-          console.warn('Order missing fields, attempting to fetch:', order.order_number);
-          try {
-            // Try to find order ID from search or fetch by order_number
-            // For now, skip and log - we'll need order ID to fetch details
-            console.warn('Cannot fetch order without ID, skipping:', order.order_number);
-            continue;
-          } catch (e) {
-            console.error('Error fetching order details:', e);
-            continue;
-          }
-        }
-        
-        validOrders.push(order);
-      }
-      ordersList = validOrders;
-      
-      console.log('=== BOH Order Loading Debug ===');
-      console.log('API Response type:', typeof response);
-      console.log('API Response:', response);
-      console.log('Response.data:', response?.data);
-      console.log('Response.pagination:', response?.pagination);
-      console.log('Orders list length:', ordersList.length);
-      console.log('All order numbers:', ordersList.map(o => ({ id: o.id, order_number: o.order_number, status: o.status, store_id: o.store_id })));
-      console.log('Looking for: ORD-2026-01-22-13-58-54-591');
-      console.log('Found?', ordersList.some(o => o.order_number === 'ORD-2026-01-22-13-58-54-591'));
-      console.log('Request params:', orderParams);
-      console.log('Store ID:', storeId);
-      console.log('User store_id:', user?.store_id);
-      console.log('Filter status:', filters.status);
+      ordersList = ordersList.filter(
+        (order) =>
+          order &&
+          Object.keys(order).length > 0 &&
+          (order.id || order.order_number) &&
+          order.status != null &&
+          order.store_id != null
+      );
 
       // Fetch fulfillment tasks to get assigned user info
       const taskParams = { store_id: storeId };
@@ -153,9 +101,8 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
         tasks.forEach((task) => {
           tasksMap[task.order_id] = task;
         });
-      } catch (e) {
+      } catch (_e) {
         // If fulfillment tasks fail, continue without assignment info
-        console.warn('Failed to load fulfillment tasks:', e);
       }
 
       // Merge fulfillment task info (assigned user) with orders
@@ -163,12 +110,6 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
       ordersList = ordersList.filter((order) => order && (order.id || order.order_number));
       
       ordersList = ordersList.map((order) => {
-        // Skip if order is invalid
-        if (!order || (!order.id && !order.order_number)) {
-          console.warn('Skipping invalid order:', order);
-          return null;
-        }
-        
         const task = tasksMap[order.id];
         if (task) {
           return {
@@ -218,12 +159,18 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
         return new Date(a.created_at) - new Date(b.created_at);
       });
 
+      // Extract unique prep stations from orders for filter dropdown
+      const stations = new Set();
+      filteredOrders.forEach((order) => {
+        order.items?.forEach((item) => {
+          if (item.prep_station) stations.add(item.prep_station);
+        });
+      });
+      setPrepStations(Array.from(stations).sort());
+
       setOrders(filteredOrders);
       setLastRefresh(new Date());
-      
-      console.log('Filtered orders:', filteredOrders.length, 'from', ordersList.length, 'total');
     } catch (error) {
-      console.error('Error loading orders:', error);
       const errorMsg = error.response?.data?.error?.message || error.response?.data?.message || error.message || 'Failed to load orders';
       showError(errorMsg);
     } finally {
@@ -282,76 +229,6 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
           <Link to="/my-orders" className="btn-link">My Orders</Link>
           <Link to="/settings" className="btn-link">Settings</Link>
           <span className="refresh-time">Last updated: {formatTime(lastRefresh)}</span>
-          <button 
-            onClick={async () => {
-              // Test: Search for the specific order and try to get it directly
-              const orderNumber = 'ORD-2026-01-22-13-58-54-591';
-              console.log('=== TEST: Searching for order ===', orderNumber);
-              try {
-                // Search by order number
-                const searchRes = await orderService.searchOrder(orderNumber, storeId);
-                console.log('Search result:', searchRes);
-                console.log('Found orders:', searchRes?.data || []);
-                
-                // If we found an order, try to get it by ID
-                if (searchRes?.data && searchRes.data.length > 0) {
-                  const foundOrder = searchRes.data[0];
-                  console.log('Found order object:', foundOrder);
-                  if (foundOrder.id) {
-                    try {
-                      const detailRes = await orderService.getOrder(foundOrder.id, language);
-                      console.log('Order details:', detailRes);
-                    } catch (e) {
-                      console.error('Error getting order details:', e);
-                    }
-                  }
-                }
-                
-                // Also test loading ALL orders without status filter
-                const allParams = { store_id: storeId, include_items: true, limit: 100 };
-                const allRes = await orderService.listPrepQueue(allParams);
-                console.log('=== TEST: All Orders (no status filter) ===');
-                console.log('Response:', allRes);
-                console.log('Orders:', allRes?.data || []);
-                console.log('Total orders:', allRes?.pagination?.total || 0);
-                
-                // Check each order in detail
-                if (allRes?.data) {
-                  allRes.data.forEach((o, idx) => {
-                    console.log(`Order ${idx}:`, {
-                      id: o.id,
-                      order_number: o.order_number,
-                      status: o.status,
-                      store_id: o.store_id,
-                      hasItems: !!o.items,
-                      keys: Object.keys(o)
-                    });
-                  });
-                }
-              } catch (err) {
-                console.error('Test error:', err);
-              }
-            }}
-            className="btn-link"
-            style={{ marginLeft: '1rem', fontSize: '0.875rem' }}
-          >
-            Test: Find Order
-          </button>
-          <button 
-            onClick={async () => {
-              // Temporary: Test loading ALL orders without status filter
-              const testParams = { store_id: storeId, include_items: true, limit: 100 };
-              const res = await orderService.listPrepQueue(testParams);
-              console.log('=== TEST: All Orders (no status filter) ===');
-              console.log('Response:', res);
-              console.log('Orders:', res?.data || []);
-              console.log('Total:', res?.pagination?.total || 0);
-            }}
-            className="btn-link"
-            style={{ marginLeft: '1rem', fontSize: '0.875rem' }}
-          >
-            Test: Load All Orders
-          </button>
           <button onClick={handleRefresh} className="btn-refresh" disabled={loading}>
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>
@@ -466,30 +343,15 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
         </div>
       </div>
 
-      {/* Debug info - remove in production */}
-      {process.env.NODE_ENV === 'development' && (
-        <div style={{ padding: '1rem', background: '#f3f4f6', margin: '1rem 0', fontSize: '0.875rem' }}>
-          <strong>Debug Info:</strong> Store ID: {storeId} | 
-          Status Filter: {filters.status.join(',')} | 
-          Orders Found: {orders.length} | 
-          Prep Station: {filters.prepStation} | 
-          Assigned: {filters.assignedUser}
-        </div>
-      )}
-
       {loading && orders.length === 0 ? (
         <div className="prep-queue-loading">Loading orders...</div>
       ) : orders.length === 0 ? (
         <div className="prep-queue-empty">
           <p>No orders to prepare.</p>
-          <p>New orders will appear here.</p>
-          <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '1rem' }}>
-            Filters: Status={filters.status.join(',')}, Store={storeId}
-          </p>
-          <p style={{ fontSize: '0.75rem', color: '#dc2626', marginTop: '0.5rem' }}>
-            ⚠️ If you just placed an order and it's not showing, check the browser console for errors.
-            The backend may be returning empty order objects - this is a backend serialization issue.
-          </p>
+          <p>New orders will appear here when they are placed.</p>
+          <button onClick={handleRefresh} className="btn-refresh" type="button">
+            Retry
+          </button>
         </div>
       ) : (
         <div className="prep-queue-grid">

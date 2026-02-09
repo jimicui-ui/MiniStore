@@ -1,6 +1,7 @@
 """
 FastAPI middleware for CORS, error handling, and rate limiting.
 """
+import logging
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -118,10 +119,8 @@ def setup_error_handlers(app):
     
     @app.exception_handler(Exception)
     async def general_exception_handler(request: Request, exc: Exception):
-        # Log the exception in production
-        if settings.is_production:
-            # TODO: Log to error tracking service
-            pass
+        logger = logging.getLogger(__name__)
+        logger.error("Unhandled exception: %s", exc, exc_info=True, extra={"path": request.url.path})
         
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

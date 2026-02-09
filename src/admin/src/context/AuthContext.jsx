@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { authService } from '../services/auth';
+import { checkAndUpdateSessionActivity } from '../services/api';
 
 const AuthContext = createContext();
 
@@ -52,6 +53,7 @@ export const AuthProvider = ({ children }) => {
       const result = await authService.login(email, password);
       setUser(result.user);
       setIsAuthenticated(true);
+      checkAndUpdateSessionActivity({});
       return result;
     } catch (error) {
       throw error;
@@ -68,8 +70,24 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(false);
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
+      sessionStorage.removeItem('session_last_activity');
     }
   };
+
+  const activityThrottleRef = useRef(0);
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const THROTTLE_MS = 60 * 1000;
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - activityThrottleRef.current < THROTTLE_MS) return;
+      activityThrottleRef.current = now;
+      checkAndUpdateSessionActivity({});
+    };
+    const events = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'];
+    events.forEach((e) => window.addEventListener(e, onActivity));
+    return () => events.forEach((e) => window.removeEventListener(e, onActivity));
+  }, [isAuthenticated]);
 
   const value = {
     user,

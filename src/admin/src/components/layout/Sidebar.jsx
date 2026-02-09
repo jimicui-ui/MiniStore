@@ -1,9 +1,19 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import './Sidebar.css';
 
+const SIDEBAR_MOBILE_BREAKPOINT = 768;
+
 const Sidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobileViewport(window.innerWidth <= SIDEBAR_MOBILE_BREAKPOINT);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   const menuItems = [
     { path: '/dashboard', label: 'Dashboard', icon: '📊' },
@@ -22,7 +32,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
   return (
     <>
-      {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
+      {isOpen && isMobileViewport && <div className="sidebar-overlay" onClick={onClose} aria-hidden="true" />}
       <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}>
         <nav className="sidebar-nav">
           {menuItems.map((item) => {

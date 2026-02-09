@@ -109,8 +109,15 @@ async def list_orders(
         has_prev=page > 1
     )
     
-    # Convert SQLAlchemy models to Pydantic schemas
-    order_responses = [OrderResponse.model_validate(o) for o in orders]
+    # Convert SQLAlchemy models to Pydantic schemas (skip any that fail to prevent empty/malformed objects)
+    import logging
+    logger = logging.getLogger(__name__)
+    order_responses = []
+    for o in orders:
+        try:
+            order_responses.append(OrderResponse.model_validate(o))
+        except Exception as e:
+            logger.warning("Order serialization skipped for order id=%s: %s", getattr(o, "id", None), e, exc_info=True)
     
     return PaginatedResponse(data=order_responses, pagination=pagination)
 

@@ -3,19 +3,19 @@ import apiClient from './api';
 export const reportService = {
   getOrderSummary: async (params) => {
     const response = await apiClient.get('/reports/orders/summary', { params });
-    return response.data;
+    return response;
   },
 
   getDailyOrderReport: async (date) => {
     const response = await apiClient.get('/reports/orders/daily', {
       params: { date },
     });
-    return response.data;
+    return response;
   },
 
   getSalesReport: async (params) => {
     const response = await apiClient.get('/reports/sales', { params });
-    return response.data;
+    return response;
   },
 
   exportReport: async (reportType, format, params) => {

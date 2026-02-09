@@ -1,3 +1,4 @@
+/* Sidebar overlay: only used on mobile when menu is open; never show or block on desktop */
 .sidebar-overlay {
   position: fixed;
   top: 0;
@@ -7,6 +8,8 @@
   background: rgba(0, 0, 0, 0.5);
   z-index: 998;
   display: none;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .sidebar {
@@ -70,6 +73,8 @@
 @media (max-width: 768px) {
   .sidebar-overlay {
     display: block;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .sidebar {
