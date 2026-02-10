@@ -39,6 +39,8 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
   const isUpdating = updating === `order-${order.id}`;
   const allItemsReady = order.items?.every((item) => item.status === 'ready_for_pickup');
   const paymentStatus = order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid');
+  // Show "New" for workflow when backend has "Paid" (e.g. place-with-paid) so BOH sees one order status + one payment status
+  const orderStatusDisplay = order.status === 'Paid' ? 'New' : (order.status || 'New');
 
   return (
     <div className="order-card">
@@ -46,8 +48,8 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
         <div className="order-header-top">
           <h3 className="order-number">Order #{order.order_number || order.id}</h3>
           <div className="order-badges">
-            <span className={`order-status-badge status-${order.status?.toLowerCase().replace(' ', '-')}`} title="Order status">
-              {order.status}
+            <span className={`order-status-badge status-${orderStatusDisplay?.toLowerCase().replace(' ', '-')}`} title="Order status">
+              {orderStatusDisplay}
             </span>
             <span className={`payment-status-badge payment-${paymentStatus}`} title="Payment status">
               {PAYMENT_STATUS_LABEL[paymentStatus] ?? paymentStatus}
@@ -143,7 +145,7 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
       )}
 
       <div className="order-card-footer">
-        {order.status === 'New' && (
+        {(order.status === 'New' || order.status === 'Paid') && (
           <button
             onClick={handleMarkWorking}
             disabled={isUpdating}

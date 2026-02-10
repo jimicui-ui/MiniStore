@@ -174,9 +174,13 @@ class OrderService:
         self.db.refresh(order)
         return order
     
-    def get_order(self, order_id: int) -> Order:
-        """Get order by ID."""
-        order = self.db.query(Order).filter(Order.id == order_id).first()
+    def get_order(self, order_id: int, include_items: bool = False) -> Order:
+        """Get order by ID. If include_items=True, eager-load items so in-memory updates are visible."""
+        from sqlalchemy.orm import joinedload
+        query = self.db.query(Order).filter(Order.id == order_id)
+        if include_items:
+            query = query.options(joinedload(Order.items))
+        order = query.first()
         if not order:
             raise NotFoundError("Order", order_id)
         return order
@@ -522,13 +526,8 @@ class OrderService:
         status: str
     ) -> Order:
         """Update order item status and auto-update order status if needed."""
-        order = self.get_order(order_id)
-        
-        order_item = self.db.query(OrderItem).filter(
-            OrderItem.id == item_id,
-            OrderItem.order_id == order_id
-        ).first()
-        
+        order = self.get_order(order_id, include_items=True)
+        order_item = next((i for i in order.items if i.id == item_id), None)
         if not order_item:
             raise NotFoundError("OrderItem", item_id)
         
@@ -547,7 +546,7 @@ class OrderService:
         elif status == "ready_for_pickup" and not order_item.ready_at:
             order_item.ready_at = now
         
-        # Auto-update order status
+        # Auto-update order status (order.items already loaded, so all item statuses are current)
         self._auto_update_order_status(order)
         
         self.db.commit()

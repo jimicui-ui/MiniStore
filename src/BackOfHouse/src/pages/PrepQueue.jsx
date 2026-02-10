@@ -54,12 +54,14 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
     setLoading(true);
     try {
       // BOH prep queue: New, Preparing, and Paid (Paid may still have items not ready). Exclude only Pending for Bill.
+      // _t prevents browser/proxy cache so new POS orders appear without manual refresh.
       const orderParams = {
         store_id: storeId,
         status_in: 'New,Preparing,Paid',
         include_items: true,
         limit: 100,
         language,
+        _t: Date.now(),
       };
 
       // Fetch orders
@@ -166,8 +168,8 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
 
   useEffect(() => {
     loadOrders();
-    // Auto-refresh every 10 seconds
-    const interval = setInterval(loadOrders, 10000);
+    // Auto-refresh every 5 seconds so new POS orders appear quickly without manual refresh
+    const interval = setInterval(loadOrders, 5000);
     return () => clearInterval(interval);
   }, [loadOrders]);
 
