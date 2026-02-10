@@ -53,10 +53,10 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
     if (!storeId) return;
     setLoading(true);
     try {
-      // Build order params: same as Cashier Pending Orders - show New, Preparing, Pending for Bill, Paid (so BOH and Cashier see the same waiting list)
+      // BOH prep queue: New, Preparing, and Paid (Paid may still have items not ready). Exclude only Pending for Bill.
       const orderParams = {
         store_id: storeId,
-        status_in: 'New,Preparing,Pending for Bill,Paid',
+        status_in: 'New,Preparing,Paid',
         include_items: true,
         limit: 100,
         language,
