@@ -144,7 +144,12 @@ const OrderDetail = () => {
           <h2>Order Information</h2>
           <div className="info-grid">
             <div>
-              <strong>Status:</strong> <span className={`status-badge status-${order.status?.toLowerCase().replace(' ', '-')}`}>{order.status}</span>
+              <strong>Order status:</strong> <span className={`status-badge status-${order.status?.toLowerCase().replace(' ', '-')}`}>{order.status}</span>
+            </div>
+            <div>
+              <strong>Payment status:</strong> <span className={`status-badge payment-status payment-${(order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid'))}`}>
+                {(order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid'))}
+              </span>
             </div>
             <div><strong>Type:</strong> {order.order_type}</div>
             <div><strong>Created:</strong> {formatDate(order.created_at)}</div>

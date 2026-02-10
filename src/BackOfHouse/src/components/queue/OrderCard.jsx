@@ -16,6 +16,13 @@ const ORDER_TYPE_LABEL = {
   'pickup': 'Pickup',
 };
 
+const PAYMENT_STATUS_LABEL = {
+  unpaid: 'Unpaid',
+  partial: 'Partial',
+  paid: 'Paid',
+  refunded: 'Refunded',
+};
+
 const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
   const handleItemStatusChange = (itemId, newStatus) => {
     if (onItemStatusChange) {
@@ -31,15 +38,21 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
 
   const isUpdating = updating === `order-${order.id}`;
   const allItemsReady = order.items?.every((item) => item.status === 'ready_for_pickup');
+  const paymentStatus = order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid');
 
   return (
     <div className="order-card">
       <div className="order-card-header">
         <div className="order-header-top">
           <h3 className="order-number">Order #{order.order_number || order.id}</h3>
-          <span className={`order-status-badge status-${order.status?.toLowerCase().replace(' ', '-')}`}>
-            {order.status}
-          </span>
+          <div className="order-badges">
+            <span className={`order-status-badge status-${order.status?.toLowerCase().replace(' ', '-')}`} title="Order status">
+              {order.status}
+            </span>
+            <span className={`payment-status-badge payment-${paymentStatus}`} title="Payment status">
+              {PAYMENT_STATUS_LABEL[paymentStatus] ?? paymentStatus}
+            </span>
+          </div>
         </div>
         <div className="order-header-meta">
           <span className="order-time">{formatTime(order.created_at)}</span>
@@ -123,7 +136,7 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
         ))}
       </ul>
 
-      {allItemsReady && order.status !== 'Pending for Bill' && (
+      {allItemsReady && order.status !== 'Pending for Bill' && paymentStatus === 'unpaid' && (
         <div className="order-ready-notice">
           All items ready! Order will be updated to "Pending for Bill" automatically.
         </div>

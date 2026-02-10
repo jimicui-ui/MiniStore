@@ -88,12 +88,17 @@ const Orders = () => {
       ) : (
         <div className="orders-list">
           {list.length === 0 && <p className="orders-empty">No orders found.</p>}
-          {list.map((o) => (
+          {list.map((o) => {
+            const paymentStatus = o.payment_status ?? (['Paid', 'Completed', 'Done'].includes(o.status) ? 'paid' : 'unpaid');
+            return (
             <div key={o.id} className={`order-card-wrapper ${o.status === 'Pending for Bill' ? 'pending-bill' : ''}`}>
               <Link to={`/orders/${o.id}`} className="order-card">
                 <div className="order-card-top">
                   <span className="order-num">{o.order_number}</span>
-                  <span className={`order-status status-${(o.status || '').toLowerCase().replace(/\s/g, '-')}`}>{o.status}</span>
+                  <div className="order-card-badges">
+                    <span className={`order-status status-${(o.status || '').toLowerCase().replace(/\s/g, '-')}`} title="Order status">{o.status}</span>
+                    <span className={`payment-status payment-${paymentStatus}`} title="Payment status">{paymentStatus === 'unpaid' ? 'Unpaid' : paymentStatus === 'paid' ? 'Paid' : paymentStatus === 'partial' ? 'Partial' : paymentStatus === 'refunded' ? 'Refunded' : paymentStatus}</span>
+                  </div>
                 </div>
                 <div className="order-card-meta">
                   <span>{formatDate(o.created_at)}</span>
@@ -107,7 +112,7 @@ const Orders = () => {
                 </button>
               )}
             </div>
-          ))}
+          );})}
         </div>
       )}
       {(pagination.has_prev || pagination.has_next) && (

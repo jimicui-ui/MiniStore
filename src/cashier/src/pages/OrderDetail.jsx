@@ -288,7 +288,12 @@ const OrderDetail = () => {
       <div className="order-detail-header">
         <button type="button" className="btn-back" onClick={() => navigate('/orders')}>← Orders</button>
         <h1>{order.order_number}</h1>
-        <span className={`order-detail-status status-${(order.status || '').toLowerCase().replace(/\s/g, '-')}`}>{order.status}</span>
+        <div className="order-detail-badges">
+          <span className={`order-detail-status status-${(order.status || '').toLowerCase().replace(/\s/g, '-')}`} title="Order status">{order.status}</span>
+          <span className={`order-detail-payment-status payment-${order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid')}`} title="Payment status">
+            {order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid')}
+          </span>
+        </div>
       </div>
 
       <div className="order-detail-meta">

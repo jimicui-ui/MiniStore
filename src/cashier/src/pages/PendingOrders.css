@@ -97,6 +97,13 @@
 
 .pending-order-status-row { display: flex; align-items: center; gap: 0.5rem; }
 .pending-order-status-row label { font-size: 0.8125rem; color: #6b7280; }
+.pending-order-payment-row { display: flex; align-items: center; gap: 0.5rem; }
+.pending-order-payment-row label { font-size: 0.8125rem; color: #6b7280; }
+.pending-payment-badge { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; }
+.pending-payment-badge.payment-unpaid { background: #fef3c7; color: #92400e; }
+.pending-payment-badge.payment-partial { background: #e0e7ff; color: #3730a3; }
+.pending-payment-badge.payment-paid { background: #d1fae5; color: #065f46; }
+.pending-payment-badge.payment-refunded { background: #fee2e2; color: #991b1b; }
 .pending-order-status-select {
   padding: 0.4rem 0.5rem;
   font-size: 0.8125rem;

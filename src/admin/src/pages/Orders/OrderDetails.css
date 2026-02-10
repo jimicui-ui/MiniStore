@@ -184,6 +184,11 @@
   color: #3730a3;
 }
 
+.badge-payment-unpaid { background: #fef3c7; color: #92400e; }
+.badge-payment-partial { background: #e0e7ff; color: #3730a3; }
+.badge-payment-paid { background: #d1fae5; color: #065f46; }
+.badge-payment-refunded { background: #fee2e2; color: #991b1b; }
+
 .badge-default {
   background: #f3f4f6;
   color: #6b7280;

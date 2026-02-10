@@ -80,6 +80,13 @@ const Dashboard = () => {
     return statusClasses[status] || 'badge-default';
   };
 
+  const getPaymentStatusBadgeClass = (paymentStatus) => {
+    const classes = { unpaid: 'badge-payment-unpaid', partial: 'badge-payment-partial', paid: 'badge-payment-paid', refunded: 'badge-payment-refunded' };
+    return classes[paymentStatus] || 'badge-default';
+  };
+
+  const PAYMENT_LABEL = { unpaid: 'Unpaid', paid: 'Paid', partial: 'Partial', refunded: 'Refunded' };
+
   if (loading) {
     return <Loading fullScreen message="Loading dashboard..." />;
   }
@@ -158,8 +165,9 @@ const Dashboard = () => {
                     <div className="order-date">{formatDate(order.created_at)}</div>
                   </div>
                   <div className="order-details">
-                    <span className={`badge ${getStatusBadgeClass(order.status)}`}>
-                      {order.status}
+                    <span className={`badge ${getStatusBadgeClass(order.status)}`} title="Order status">{order.status}</span>
+                    <span className={`badge ${getPaymentStatusBadgeClass(order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid'))}`} title="Payment status">
+                      {PAYMENT_LABEL[order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid')] ?? 'Unpaid'}
                     </span>
                     <span className="order-total">
                       {formatCurrency(order.total_amount)}

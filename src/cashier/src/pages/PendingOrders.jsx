@@ -16,7 +16,9 @@ const ITEM_STATUS_OPTS = [
   { value: 'item_done', label: 'Done' },
 ];
 
-const ORDER_STATUS_OPTS = ['New', 'Preparing', 'Pending for Bill', 'Paid', 'Done'];
+/** Order status options for dropdown. "Paid" is not an order status—payment is shown in Payment status. */
+const ORDER_STATUS_OPTS = ['New', 'Preparing', 'Pending for Bill', 'Done'];
+const PAYMENT_STATUS_LABEL = { unpaid: 'Unpaid', paid: 'Paid', partial: 'Partial', refunded: 'Refunded' };
 const PENDING_ONLY = ['New', 'Preparing', 'Pending for Bill', 'Paid'];
 /** Statuses that must never appear on Pending Orders (excluded from list and API). */
 const EXCLUDED_FROM_PENDING = ['Cancelled', 'Done', 'Completed'];
@@ -115,7 +117,7 @@ const PendingOrders = () => {
           </button>
         </div>
       </div>
-      <p className="pending-orders-intro">Update item and order status. When an order is <strong>Pending for Bill</strong>, use <strong>Pay</strong> to process payment. For <strong>Paid</strong> orders, set status to <strong>Done</strong> when fully served—the order will then be removed from this list.</p>
+      <p className="pending-orders-intro">Update item and order status. When an order is <strong>Pending for Bill</strong>, use <strong>Pay</strong> to process payment. When <strong>Payment status</strong> is Paid, set order status to <strong>Done</strong> when fully served—the order will then be removed from this list.</p>
       <p style={{ fontSize: '0.875rem', color: '#6b7280', marginTop: '0.5rem', marginBottom: '1rem' }}>
         This page auto-refreshes every 10 seconds to show updates from Back of House.
       </p>
@@ -160,21 +162,27 @@ const PendingOrders = () => {
                   <label>Order status:</label>
                   <select
                     className="pending-order-status-select"
-                    value={o.status || 'New'}
+                    value={o.status === 'Paid' ? 'New' : (o.status || 'New')}
                     onChange={(e) => handleOrderStatusChange(o.id, e.target.value)}
                     disabled={updating === `order-${o.id}`}
                     aria-label="Order status"
                   >
-                    {ORDER_STATUS_OPTS.filter((s) => s !== 'Done' || o.status === 'Paid').map((s) => (
+                    {ORDER_STATUS_OPTS.map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
                   </select>
+                </div>
+                <div className="pending-order-payment-row">
+                  <label>Payment status:</label>
+                  <span className={`pending-payment-badge payment-${(o.payment_status ?? (['Paid', 'Completed', 'Done'].includes(o.status) ? 'paid' : 'unpaid'))}`}>
+                    {PAYMENT_STATUS_LABEL[o.payment_status ?? (['Paid', 'Completed', 'Done'].includes(o.status) ? 'paid' : 'unpaid')] ?? 'Unpaid'}
+                  </span>
                 </div>
 
                 {o.status === 'Pending for Bill' && (
                   <Link to={`/orders/${o.id}`} className="btn-pay-pending">Pay</Link>
                 )}
-                {o.status === 'Paid' && (
+                {(o.payment_status === 'paid' || o.status === 'Paid') && o.status !== 'Pending for Bill' && (
                   <Link to={`/orders/${o.id}`} className="btn-view-pending">View</Link>
                 )}
               </div>

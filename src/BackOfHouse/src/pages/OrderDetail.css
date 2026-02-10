@@ -69,6 +69,11 @@
   font-weight: 500;
 }
 
+.status-badge.payment-status.payment-unpaid { background: #fef3c7; color: #92400e; }
+.status-badge.payment-status.payment-partial { background: #e0e7ff; color: #3730a3; }
+.status-badge.payment-status.payment-paid { background: #d1fae5; color: #065f46; }
+.status-badge.payment-status.payment-refunded { background: #fee2e2; color: #991b1b; }
+
 .order-notes-section {
   margin-top: 1rem;
   padding: 0.75rem;

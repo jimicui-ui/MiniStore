@@ -97,6 +97,11 @@ const OrdersList = () => {
     return statusClasses[status] || 'badge-default';
   };
 
+  const getPaymentStatusBadgeClass = (paymentStatus) => {
+    const classes = { unpaid: 'badge-payment-unpaid', partial: 'badge-payment-partial', paid: 'badge-payment-paid', refunded: 'badge-payment-refunded' };
+    return classes[paymentStatus] || 'badge-default';
+  };
+
   const columns = [
     {
       key: 'order_number',
@@ -133,12 +138,25 @@ const OrdersList = () => {
     },
     {
       key: 'status',
-      header: 'Status',
+      header: 'Order status',
       render: (value) => (
         <span className={`badge ${getStatusBadgeClass(value)}`}>
           {value}
         </span>
       ),
+    },
+    {
+      key: 'payment_status',
+      header: 'Payment status',
+      render: (value, row) => {
+        const ps = value ?? (['Paid', 'Completed', 'Done'].includes(row.status) ? 'paid' : 'unpaid');
+        const label = { unpaid: 'Unpaid', paid: 'Paid', partial: 'Partial', refunded: 'Refunded' }[ps] ?? ps;
+        return (
+          <span className={`badge ${getPaymentStatusBadgeClass(ps)}`}>
+            {label}
+          </span>
+        );
+      },
     },
     {
       key: 'total_amount',

@@ -2,7 +2,13 @@
 .order-detail-header { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
 .btn-back { background: none; border: none; color: var(--primary-color, #2563eb); cursor: pointer; font-size: 0.875rem; }
 .order-detail-header h1 { font-size: 1.125rem; font-weight: 600; }
+.order-detail-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
 .order-detail-status { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #f3f4f6; color: #4b5563; }
+.order-detail-payment-status { font-size: 0.7rem; padding: 0.2rem 0.45rem; border-radius: 0.25rem; text-transform: capitalize; }
+.order-detail-payment-status.payment-unpaid { background: #fef3c7; color: #92400e; }
+.order-detail-payment-status.payment-partial { background: #e0e7ff; color: #3730a3; }
+.order-detail-payment-status.payment-paid { background: #d1fae5; color: #065f46; }
+.order-detail-payment-status.payment-refunded { background: #fee2e2; color: #991b1b; }
 /* Status-specific colors: New, Preparing, Pending for Bill, Paid, Completed, Cancelled */
 .order-detail-status.status-new { background: #dbeafe; color: #1e40af; }
 .order-detail-status.status-preparing { background: #fef3c7; color: #92400e; }

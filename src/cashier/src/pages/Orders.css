@@ -41,7 +41,13 @@
 .order-card-reprint:hover { background: #e5e7eb; color: #1f2937; }
 .order-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
 .order-num { font-weight: 600; font-size: 0.9375rem; }
+.order-card-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
 .order-status { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #f3f4f6; color: #4b5563; }
+.payment-status { font-size: 0.7rem; padding: 0.2rem 0.45rem; border-radius: 0.25rem; text-transform: capitalize; }
+.payment-status.payment-unpaid { background: #fef3c7; color: #92400e; }
+.payment-status.payment-partial { background: #e0e7ff; color: #3730a3; }
+.payment-status.payment-paid { background: #d1fae5; color: #065f46; }
+.payment-status.payment-refunded { background: #fee2e2; color: #991b1b; }
 /* Status-specific colors: New, Preparing, Pending for Bill, Paid, Completed, Cancelled */
 .order-status.status-new { background: #dbeafe; color: #1e40af; }
 .order-status.status-preparing { background: #fef3c7; color: #92400e; }

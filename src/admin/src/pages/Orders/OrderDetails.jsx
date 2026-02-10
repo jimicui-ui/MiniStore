@@ -120,6 +120,13 @@ const OrderDetails = () => {
     return statusClasses[status] || 'badge-default';
   };
 
+  const getPaymentStatusBadgeClass = (paymentStatus) => {
+    const classes = { unpaid: 'badge-payment-unpaid', partial: 'badge-payment-partial', paid: 'badge-payment-paid', refunded: 'badge-payment-refunded' };
+    return classes[paymentStatus] || 'badge-default';
+  };
+
+  const PAYMENT_LABEL = { unpaid: 'Unpaid', paid: 'Paid', partial: 'Partial', refunded: 'Refunded' };
+
   const getOrderTypeLabel = (type) => {
     const labels = {
       [ORDER_TYPE.DINE_IN]: '🍽️ Dine-in',
@@ -176,10 +183,18 @@ const OrderDetails = () => {
               <div className="info-value">{order.order_number}</div>
             </div>
             <div className="info-item">
-              <label>Status</label>
+              <label>Order status</label>
               <div>
                 <span className={`badge ${getStatusBadgeClass(order.status)}`}>
                   {order.status}
+                </span>
+              </div>
+            </div>
+            <div className="info-item">
+              <label>Payment status</label>
+              <div>
+                <span className={`badge ${getPaymentStatusBadgeClass(order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid'))}`}>
+                  {PAYMENT_LABEL[order.payment_status ?? (['Paid', 'Completed', 'Done'].includes(order.status) ? 'paid' : 'unpaid')] ?? 'Unpaid'}
                 </span>
               </div>
             </div>
