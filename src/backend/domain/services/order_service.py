@@ -192,12 +192,15 @@ class OrderService:
         search: Optional[str] = None,
         page: int = 1,
         limit: int = 20,
-        include_items: bool = False
+        include_items: bool = False,
+        only_with_items_not_ready: bool = False
     ) -> tuple[List[Order], int]:
         """List orders with filters and pagination.
         created_at is stored in UTC. from_date/to_date are interpreted in the store's
         timezone: start of day 00:00:00 and end of day 23:59:59.999999 in store TZ
         are converted to UTC for filtering.
+        only_with_items_not_ready: if True, only return orders that have at least one
+        order item with status in (pending, start_making, item_done) - i.e. not yet ready for pickup.
         """
         from datetime import datetime, time
         from sqlalchemy import or_
@@ -207,6 +210,13 @@ class OrderService:
 
         if store_id:
             query = query.filter(Order.store_id == store_id)
+        if only_with_items_not_ready:
+            # Orders where at least one item is still "placed order" or "preparing" (not ready for pickup)
+            query = query.filter(
+                Order.items.any(
+                    OrderItem.status.in_(["pending", "start_making", "item_done"])
+                )
+            )
         if status_in and status_in.strip():
             status_list = [s.strip() for s in status_in.split(",") if s.strip()]
             if status_list:
@@ -788,16 +798,28 @@ class OrderService:
                 item.line_total = item.line_subtotal + item.line_tax
     
     def _auto_update_order_status(self, order: Order) -> None:
-        """Auto-update order status based on item statuses."""
+        """Auto-update order status based on item statuses.
+        When all items become ready for pickup, set order to Pending for Bill
+        and set every item's status to ready_for_pickup for consistency.
+        """
         items = order.items
         if not items:
             return
         
-        # Check if all items are ready for pickup
-        all_ready = all(item.status == "ready_for_pickup" for item in items)
+        # Check if all items are ready for pickup (or done)
+        all_ready = all(
+            item.status in ("ready_for_pickup", "done") for item in items
+        )
         
         if all_ready and order.status not in ["Paid", "Completed", "Cancelled", "Done"]:
             order.status = "Pending for Bill"
+            # Ensure all items are marked ready_for_pickup when order becomes ready
+            now = datetime.now(timezone.utc)
+            for item in items:
+                if item.status != "ready_for_pickup" and item.status != "done":
+                    item.status = "ready_for_pickup"
+                    if not item.ready_at:
+                        item.ready_at = now
     
     def _is_store_open(self, store: Store) -> bool:
         """Check if store is currently open."""

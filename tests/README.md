@@ -1,13 +1,15 @@
-# MiniStore – Playwright tests (API + Admin)
+# MiniStore – Playwright tests (API, Admin, BOH, Cashier)
 
-Playwright tests for the **Backend API** and **Admin** app, all under this `tests/` folder.
+Playwright tests for the **Backend API**, **Admin**, **BOH (Back of House)**, and **Cashier** apps, all under this `tests/` folder.
 
 ## Prerequisites
 
 - **Node.js** (v18+)
 - **Backend** running at `http://localhost:8000` (default)
-- **Admin** running at `http://localhost:3000` (default)
-- **Database** with at least one admin user (e.g. `admin@ministore.local` / `admin123` from seed)
+- **Admin** at `http://localhost:3000` (default)
+- **BOH** at `http://localhost:3003` (default)
+- **Cashier** at `http://localhost:3002` (default)
+- **Database** with at least one user (e.g. `admin@ministore.local` / `admin123` from seed; same user can be used for BOH/Cashier if roles allow)
 
 ## Setup
 
@@ -17,34 +19,40 @@ npm install
 npx playwright install
 ```
 
-Optional: set env vars if different from defaults: `BASE_URL_API` (default `http://localhost:8000`), `BASE_URL_ADMIN` (default `http://localhost:3000`), `ADMIN_EMAIL` (default `admin@ministore.local`), `ADMIN_PASSWORD` (default `admin123`).
+Optional env vars: `BASE_URL_API`, `BASE_URL_ADMIN`, `BASE_URL_BOH`, `BASE_URL_CASHIER`; `ADMIN_EMAIL`, `ADMIN_PASSWORD`; `BOH_EMAIL`, `BOH_PASSWORD`; `CASHIER_EMAIL`, `CASHIER_PASSWORD`. Default logins: BOH and Cashier both use `tt@ministore.com` / `tt123456` so one user can run all UI tests. For a dedicated BOH user set `BOH_EMAIL=boh@ministore.com` (and `BOH_PASSWORD` if different). Override with `BOH_EMAIL`, `BOH_PASSWORD`, `CASHIER_EMAIL`, `CASHIER_PASSWORD` if needed.
 
 ## Run tests
 
-- **All (API + Admin):**  
+- **All projects:**  
   `npm test` or `npx playwright test`
 - **API only:**  
-  `npm run test:api` or `npx playwright test --project=api`
+  `npm run test:api`
 - **Admin only:**  
-  `npm run test:admin` or `npx playwright test --project=admin`
+  `npm run test:admin`
+- **BOH only:**  
+  `npm run test:boh`
+- **Cashier only:**  
+  `npm run test:cashier`
 - **With UI:**  
   `npm run test:ui`
 - **Report:**  
-  `npm run report` (opens last HTML report)
+  `npm run report`
 
 ## Layout
 
 - `api/` – API tests (health, auth, stores) using Playwright `request`
-- `admin/` – Admin E2E tests:
-  - `login.spec.js` – login page, invalid/valid login
-  - `dashboard.spec.js` – dashboard nav, navigate to Products/Orders
-  - `pages.spec.js` – smoke tests: each main page loads (Dashboard, Products, Categories, Orders, Users, Settings, Discounts, Tables, BackOfHouse, Payments, Reports, UI Labels)
-  - `subroutes.spec.js` – smoke tests for sub-routes: create pages (products/new, categories/new, users/new, discounts/new, tables/new), settings (hours, branding), and edit/detail pages (products/1, categories/1, users/1, discounts/1, tables/1, orders/1)
-  - `flows.spec.js` – critical user flows: logout, list “Add” navigation (Products, Categories), create category (form submit, success toast, list), delete category (modal cancel + full create-then-delete), dashboard Refresh, search filter input, BOH Adjust modal (open/cancel)
-- `playwright.config.js` – projects: `api`, `admin`
+- `admin/` – Admin E2E: login, dashboard, pages smoke, subroutes, flows
+- `boh/` – BOH UI/UX tests:
+  - `login.spec.js` – login page, invalid/valid login, redirect to Prep Queue
+  - `pages.spec.js` – Prep Queue (header, Updated time, filters, empty state Retry), My Orders, Settings (incl. new order sound), Refresh, navigation
+- `cashier/` – Cashier UI/UX tests:
+  - `login.spec.js` – login page, invalid/valid login, redirect to POS
+  - `pages.spec.js` – POS, Pending Orders (Updated time), Orders (Today, All/Unpaid/Paid quick filters), Settings, navigation
+  - `flows.spec.js` – order detail Receipt View/Print/Reprint, Orders list Reprint button
+- `playwright.config.js` – projects: `api`, `admin`, `boh`, `cashier`
 - `package.json` – scripts and `@playwright/test` dependency
 
 ## Notes
 
-- API tests hit the real backend; Admin tests use a real browser against the Admin app.
-- If login fails, ensure the backend is up and the DB has a user matching `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+- API tests hit the real backend; UI projects use a real browser against each app.
+- If BOH or Cashier login fails, ensure backend is up and the user has the right role (BackOfHouseStaff / Cashier or Admin).

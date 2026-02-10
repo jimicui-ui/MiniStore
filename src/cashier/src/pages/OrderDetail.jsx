@@ -185,6 +185,7 @@ const OrderDetail = () => {
       const text = await orderService.getReceipt(order.id, { format: 'text', printer_width: receiptPrinterWidth, language });
       const w = window.open('', '_blank');
       if (w) { w.document.write('<pre style="font-size:12px;padding:1rem;white-space:pre-wrap;">' + (typeof text === 'string' ? text : '').replace(/</g, '&lt;') + '</pre>'); w.document.close(); w.print(); }
+      showSuccess('Receipt sent to print');
     } catch (e) { showError(e.response?.data?.error?.message || e.message || 'Failed'); }
   };
 
@@ -476,6 +477,7 @@ const OrderDetail = () => {
           <option value={112}>112mm</option>
         </select>
         <button type="button" className="btn-receipt" onClick={openReceiptPrint}>Print</button>
+        <button type="button" className="btn-receipt btn-receipt-reprint" onClick={openReceiptPrint} title="Reprint last receipt">Reprint</button>
       </div>
 
       {showReceipt && (

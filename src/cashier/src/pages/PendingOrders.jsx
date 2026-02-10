@@ -99,24 +99,17 @@ const PendingOrders = () => {
 
   return (
     <div className="pending-orders-page">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-        <h1 className="page-title" style={{ margin: 0 }}>Pending Orders</h1>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <span style={{ fontSize: '0.875rem', color: '#6b7280' }}>
-            Last updated: {formatTime(lastRefresh)}
+      <div className="pending-orders-header-row">
+        <h1 className="page-title pending-orders-title">Pending Orders</h1>
+        <div className="pending-orders-header-actions">
+          <span className="pending-orders-updated" aria-live="polite">
+            Updated {formatTime(lastRefresh)}
           </span>
-          <button 
-            onClick={handleRefresh} 
+          <button
+            type="button"
+            onClick={handleRefresh}
             disabled={loading}
-            style={{
-              padding: '0.5rem 1rem',
-              background: '#2563eb',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '0.375rem',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              opacity: loading ? 0.6 : 1
-            }}
+            className="btn-refresh-pending"
           >
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>

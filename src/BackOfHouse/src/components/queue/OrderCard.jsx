@@ -101,8 +101,9 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
                 {item.options.map((opt, idx) => (
                   <span key={idx}>
                     {opt.option_name_snapshot}: {opt.value_name_snapshot}
+                    {idx < item.options.length - 1 ? ', ' : ''}
                   </span>
-                )).join(', ')}
+                ))}
               </div>
             )}
             <select

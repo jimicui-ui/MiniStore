@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
 import { orderService } from '../services/orders';
 import { formatMoney, formatDate } from '../utils/formatting';
@@ -8,7 +9,12 @@ import './Orders.css';
 
 const STATUSES = ['', 'New', 'Preparing', 'Pending for Bill', 'Paid', 'Completed', 'Cancelled', 'Done'];
 
-// Local date (YYYY-MM-DD) so "today" matches the user's calendar; backend uses store TZ for the range
+const QUICK_STATUS = [
+  { value: '', label: 'All' },
+  { value: 'Pending for Bill', label: 'Unpaid' },
+  { value: 'Paid', label: 'Paid' },
+];
+
 const todayStr = () => {
   const d = new Date();
   const y = d.getFullYear();
@@ -19,7 +25,8 @@ const todayStr = () => {
 
 const Orders = () => {
   const { user } = useAuth();
-  const { showError } = useToast();
+  const { language } = useLanguage();
+  const { showError, showSuccess } = useToast();
   const [searchParams] = useSearchParams();
   const storeId = user?.store_id;
 
@@ -82,17 +89,24 @@ const Orders = () => {
         <div className="orders-list">
           {list.length === 0 && <p className="orders-empty">No orders found.</p>}
           {list.map((o) => (
-            <Link key={o.id} to={`/orders/${o.id}`} className={`order-card ${o.status === 'Pending for Bill' ? 'pending-bill' : ''}`}>
-              <div className="order-card-top">
-                <span className="order-num">{o.order_number}</span>
-                <span className={`order-status status-${(o.status || '').toLowerCase().replace(/\s/g, '-')}`}>{o.status}</span>
-              </div>
-              <div className="order-card-meta">
-                <span>{formatDate(o.created_at)}</span>
-                <span>{formatMoney(o.total_amount)}</span>
-              </div>
-              {o.customer_name && <div className="order-card-customer">{o.customer_name}</div>}
-            </Link>
+            <div key={o.id} className={`order-card-wrapper ${o.status === 'Pending for Bill' ? 'pending-bill' : ''}`}>
+              <Link to={`/orders/${o.id}`} className="order-card">
+                <div className="order-card-top">
+                  <span className="order-num">{o.order_number}</span>
+                  <span className={`order-status status-${(o.status || '').toLowerCase().replace(/\s/g, '-')}`}>{o.status}</span>
+                </div>
+                <div className="order-card-meta">
+                  <span>{formatDate(o.created_at)}</span>
+                  <span>{formatMoney(o.total_amount)}</span>
+                </div>
+                {o.customer_name && <div className="order-card-customer">{o.customer_name}</div>}
+              </Link>
+              {(o.status === 'Paid' || o.status === 'Pending for Bill' || o.status === 'Done' || o.status === 'Completed') && (
+                <button type="button" className="order-card-reprint" onClick={(e) => handleReprint(e, o.id)} title="Reprint receipt">
+                  Reprint
+                </button>
+              )}
+            </div>
           ))}
         </div>
       )}

@@ -1,14 +1,32 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useLanguage } from '../context/LanguageContext';
 import { orderService } from '../services/orders';
 import { fulfillmentService } from '../services/fulfillment';
 import { orderItemService } from '../services/orderItems';
-import { formatTime } from '../utils/formatting';
 import OrderCard from '../components/queue/OrderCard';
 import './PrepQueue.css';
+
+const BOH_NEW_ORDER_SOUND_KEY = 'boh_new_order_sound';
+
+function playNewOrderBeep() {
+  try {
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.frequency.value = 880;
+    oscillator.type = 'sine';
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.15);
+  } catch (_) {
+    // Ignore if AudioContext not supported or user gesture required
+  }
+}
 
 const ORDER_TYPE_LABEL = {
   'walk-in': 'Walk-in',
@@ -26,35 +44,23 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(null);
-  const [filters, setFilters] = useState({
-    status: ['New', 'Preparing'], // Default: show New and Preparing orders
-    prepStation: 'all',
-    assignedUser: filterAssignedToMe ? 'me' : 'all',
-    orderType: 'all',
-    dateFrom: '',
-    dateTo: '',
-    sortBy: 'time', // 'time', 'table'
-  });
-  const [prepStations, setPrepStations] = useState(['kitchen', 'bar']); // Will be populated from orders
   const [lastRefresh, setLastRefresh] = useState(new Date());
+  const [newOrderFlash, setNewOrderFlash] = useState(false);
+  const previousOrderIdsRef = useRef(new Set());
+  const initialLoadRef = useRef(true);
 
   const loadOrders = useCallback(async () => {
     if (!storeId) return;
     setLoading(true);
     try {
-      // Build order params
+      // Build order params: same as Cashier Pending Orders - show New, Preparing, Pending for Bill, Paid (so BOH and Cashier see the same waiting list)
       const orderParams = {
         store_id: storeId,
-        status_in: filters.status.join(','), // e.g., "New,Preparing"
+        status_in: 'New,Preparing,Pending for Bill,Paid',
         include_items: true,
         limit: 100,
         language,
       };
-
-      // Add date range if provided
-      if (filters.dateFrom) orderParams.from_date = filters.dateFrom;
-      if (filters.dateTo) orderParams.to_date = filters.dateTo;
-      if (filters.orderType && filters.orderType !== 'all') orderParams.order_type = filters.orderType;
 
       // Fetch orders
       // apiClient interceptor returns res.data, so response is the parsed JSON body
@@ -90,7 +96,7 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
 
       // Fetch fulfillment tasks to get assigned user info
       const taskParams = { store_id: storeId };
-      if (filterAssignedToMe || filters.assignedUser === 'me') {
+      if (filterAssignedToMe) {
         taskParams.assigned_to_user_id = user?.id;
       }
       
@@ -106,10 +112,9 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
       }
 
       // Merge fulfillment task info (assigned user) with orders
-      // Filter out empty objects first (backend serialization issue)
       ordersList = ordersList.filter((order) => order && (order.id || order.order_number));
       
-      ordersList = ordersList.map((order) => {
+      let filteredOrders = ordersList.map((order) => {
         const task = tasksMap[order.id];
         if (task) {
           return {
@@ -120,53 +125,34 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
           };
         }
         return order;
-      }).filter(Boolean); // Remove any null entries
+      }).filter(Boolean);
 
-      // Filter by assigned user if needed
-      let filteredOrders = ordersList;
-      if (filterAssignedToMe || filters.assignedUser === 'me') {
-        // For "My Orders", only show orders assigned to current user
-        // New orders (not yet assigned) should also show if status is "New"
+      // For "My Orders" page: only show orders assigned to me or New (unassigned)
+      if (filterAssignedToMe) {
         filteredOrders = filteredOrders.filter((order) => {
-          // Show if assigned to me OR if status is "New" (not yet assigned)
           return order.assigned_to_user_id === user?.id || 
                  (order.status === 'New' && !order.assigned_to_user_id);
         });
-      } else if (filters.assignedUser === 'others' && user?.id) {
-        filteredOrders = filteredOrders.filter(
-          (order) => order.assigned_to_user_id && order.assigned_to_user_id !== user?.id
-        );
-      } else if (filters.assignedUser === 'unassigned') {
-        filteredOrders = filteredOrders.filter((order) => !order.assigned_to_user_id);
       }
 
-      // Filter by prep station if needed
-      if (filters.prepStation !== 'all') {
-        filteredOrders = filteredOrders.filter((order) =>
-          order.items?.some((item) => item.prep_station === filters.prepStation)
-        );
-      }
+      // Sort by created_at (oldest first - FIFO)
+      filteredOrders.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-      // Sort orders (default: oldest first - FIFO)
-      filteredOrders.sort((a, b) => {
-        if (filters.sortBy === 'table') {
-          // Sort by table number (dine-in orders first)
-          if (a.table_id && b.table_id) return a.table_id - b.table_id;
-          if (a.table_id) return -1;
-          if (b.table_id) return 1;
+      // New order alert: compare with previous load (skip first load)
+      const currentIds = new Set(filteredOrders.map((o) => o.id));
+      if (!initialLoadRef.current && currentIds.size > 0) {
+        const previousIds = previousOrderIdsRef.current;
+        const hasNewOrders = [...currentIds].some((id) => !previousIds.has(id));
+        if (hasNewOrders) {
+          const soundEnabled = localStorage.getItem(BOH_NEW_ORDER_SOUND_KEY) !== 'false';
+          if (soundEnabled) playNewOrderBeep();
+          setNewOrderFlash(true);
+          const t = setTimeout(() => setNewOrderFlash(false), 800);
+          return () => clearTimeout(t);
         }
-        // Default: sort by created_at (oldest first)
-        return new Date(a.created_at) - new Date(b.created_at);
-      });
-
-      // Extract unique prep stations from orders for filter dropdown
-      const stations = new Set();
-      filteredOrders.forEach((order) => {
-        order.items?.forEach((item) => {
-          if (item.prep_station) stations.add(item.prep_station);
-        });
-      });
-      setPrepStations(Array.from(stations).sort());
+      }
+      initialLoadRef.current = false;
+      previousOrderIdsRef.current = currentIds;
 
       setOrders(filteredOrders);
       setLastRefresh(new Date());
@@ -176,7 +162,7 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
     } finally {
       setLoading(false);
     }
-  }, [storeId, filters, language, user, filterAssignedToMe, showError]);
+  }, [storeId, language, user, filterAssignedToMe, showError]);
 
   useEffect(() => {
     loadOrders();
@@ -222,127 +208,7 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
   }
 
   return (
-    <div className="prep-queue-page">
-      <header className="prep-queue-header">
-        <h1 className="page-title">Prep Queue</h1>
-        <div className="header-actions">
-          <Link to="/my-orders" className="btn-link">My Orders</Link>
-          <Link to="/settings" className="btn-link">Settings</Link>
-          <span className="refresh-time">Last updated: {formatTime(lastRefresh)}</span>
-          <button onClick={handleRefresh} className="btn-refresh" disabled={loading}>
-            {loading ? 'Refreshing...' : 'Refresh'}
-          </button>
-        </div>
-      </header>
-
-      <div className="filters-bar">
-        <div className="filter-group">
-          <label>Status:</label>
-          <div className="filter-checkboxes">
-            <label>
-              <input
-                type="checkbox"
-                checked={filters.status.includes('New')}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    setFilters({ ...filters, status: [...filters.status, 'New'] });
-                  } else {
-                    setFilters({ ...filters, status: filters.status.filter((s) => s !== 'New') });
-                  }
-                }}
-              />
-              New
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={filters.status.includes('Preparing')}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    setFilters({ ...filters, status: [...filters.status, 'Preparing'] });
-                  } else {
-                    setFilters({ ...filters, status: filters.status.filter((s) => s !== 'Preparing') });
-                  }
-                }}
-              />
-              Preparing
-            </label>
-          </div>
-        </div>
-
-        <div className="filter-group">
-          <label>Prep Station:</label>
-          <select
-            value={filters.prepStation}
-            onChange={(e) => setFilters({ ...filters, prepStation: e.target.value })}
-          >
-            <option value="all">All Stations</option>
-            {prepStations.map((station) => (
-              <option key={station} value={station}>
-                {station.charAt(0).toUpperCase() + station.slice(1)}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="filter-group">
-          <label>Assigned:</label>
-          <select
-            value={filters.assignedUser}
-            onChange={(e) => setFilters({ ...filters, assignedUser: e.target.value })}
-          >
-            <option value="all">All Orders</option>
-            <option value="me">My Orders</option>
-            <option value="others">Others' Orders</option>
-            <option value="unassigned">Unassigned</option>
-          </select>
-        </div>
-
-        <div className="filter-group">
-          <label>Order Type:</label>
-          <select
-            value={filters.orderType}
-            onChange={(e) => setFilters({ ...filters, orderType: e.target.value })}
-          >
-            <option value="all">All Types</option>
-            <option value="walk-in">Walk-in</option>
-            <option value="dine-in">Dine-in</option>
-            <option value="takeaway">Takeaway</option>
-          </select>
-        </div>
-
-        <div className="filter-group">
-          <label>Date From:</label>
-          <input
-            type="date"
-            value={filters.dateFrom}
-            onChange={(e) => setFilters({ ...filters, dateFrom: e.target.value })}
-            style={{ padding: '0.4rem', border: '1px solid #e5e7eb', borderRadius: '0.25rem' }}
-          />
-        </div>
-
-        <div className="filter-group">
-          <label>Date To:</label>
-          <input
-            type="date"
-            value={filters.dateTo}
-            onChange={(e) => setFilters({ ...filters, dateTo: e.target.value })}
-            style={{ padding: '0.4rem', border: '1px solid #e5e7eb', borderRadius: '0.25rem' }}
-          />
-        </div>
-
-        <div className="filter-group">
-          <label>Sort By:</label>
-          <select
-            value={filters.sortBy}
-            onChange={(e) => setFilters({ ...filters, sortBy: e.target.value })}
-          >
-            <option value="time">Time (Oldest First)</option>
-            <option value="table">Table Number</option>
-          </select>
-        </div>
-      </div>
-
+    <div className={`prep-queue-page ${newOrderFlash ? 'prep-queue-flash' : ''}`}>
       {loading && orders.length === 0 ? (
         <div className="prep-queue-loading">Loading orders...</div>
       ) : orders.length === 0 ? (

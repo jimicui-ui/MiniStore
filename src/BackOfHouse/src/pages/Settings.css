@@ -26,6 +26,21 @@
   margin: 0 0 0.75rem 0;
 }
 
+.settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: #374151;
+}
+
+.settings-toggle input {
+  width: 1.125rem;
+  height: 1.125rem;
+  cursor: pointer;
+}
+
 .language-select {
   padding: 0.5rem;
   border: 1px solid #e5e7eb;

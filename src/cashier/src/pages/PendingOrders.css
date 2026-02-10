@@ -1,5 +1,38 @@
 .pending-orders-page { padding: 0 1rem 1rem; max-width: 1400px; }
 .pending-orders-page .page-title { font-size: 1.25rem; margin-bottom: 0.5rem; }
+
+.pending-orders-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.pending-orders-title { margin: 0; }
+.pending-orders-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.pending-orders-updated {
+  font-size: 0.9375rem;
+  color: #059669;
+  font-weight: 500;
+}
+.btn-refresh-pending {
+  padding: 0.5rem 1rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  min-height: 44px;
+}
+.btn-refresh-pending:hover:not(:disabled) { opacity: 0.95; }
+.btn-refresh-pending:disabled { opacity: 0.6; cursor: not-allowed; }
+
 .pending-orders-intro { font-size: 0.875rem; color: #6b7280; margin-bottom: 1rem; }
 
 .pending-orders-loading, .pending-orders-empty { padding: 2rem; text-align: center; color: #6b7280; }

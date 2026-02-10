@@ -5,10 +5,40 @@
 .orders-filter, .orders-search { padding: 0.5rem 0.75rem; border: 1px solid #e5e7eb; border-radius: 0.375rem; font-size: 0.875rem; }
 .orders-search { flex: 1; min-width: 160px; }
 
+.orders-quick-filters { display: flex; align-items: center; gap: 0.5rem; margin-right: 0.5rem; }
+.orders-today-btn,
+.orders-quick-status-btn {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  min-height: 44px;
+}
+.orders-today-btn:hover,
+.orders-quick-status-btn:hover { background: #f9fafb; border-color: #d1d5db; }
+.orders-quick-status-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+.orders-quick-status-btn.active:hover { background: #1d4ed8; border-color: #1d4ed8; }
+
 .orders-list { display: flex; flex-direction: column; gap: 0.5rem; }
-.order-card { display: block; padding: 1rem 1.25rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 0.5rem; text-decoration: none; color: inherit; transition: border-color 0.15s; }
+.order-card-wrapper { position: relative; display: flex; align-items: stretch; gap: 0; border-radius: 0.5rem; overflow: hidden; }
+.order-card-wrapper.pending-bill .order-card { border-left: 4px solid var(--warning-color, #f59e0b); }
+.order-card { flex: 1; display: block; padding: 1rem 1.25rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 0.5rem; text-decoration: none; color: inherit; transition: border-color 0.15s; min-width: 0; }
 .order-card:hover { border-color: var(--primary-color, #2563eb); }
-.order-card.pending-bill { border-left: 4px solid var(--warning-color, #f59e0b); }
+.order-card-reprint {
+  padding: 0.5rem 1rem;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-left: none;
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  min-width: 80px;
+  min-height: 44px;
+}
+.order-card-reprint:hover { background: #e5e7eb; color: #1f2937; }
 .order-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
 .order-num { font-weight: 600; font-size: 0.9375rem; }
 .order-status { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 0.25rem; background: #f3f4f6; color: #4b5563; }

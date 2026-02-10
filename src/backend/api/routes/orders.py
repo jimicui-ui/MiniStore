@@ -78,6 +78,7 @@ async def list_orders(
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     include_items: bool = Query(False, description="Include order items (and options) in response"),
+    only_with_items_not_ready: bool = Query(False, description="BOH prep queue: only orders that have at least one item not ready for pickup (pending, start_making, item_done)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -93,7 +94,8 @@ async def list_orders(
         search=search,
         page=page,
         limit=limit,
-        include_items=include_items
+        include_items=include_items,
+        only_with_items_not_ready=only_with_items_not_ready
     )
     
     # Return with pagination metadata
