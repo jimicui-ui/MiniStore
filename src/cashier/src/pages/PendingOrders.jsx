@@ -5,20 +5,12 @@ import { useToast } from '../context/ToastContext';
 import { orderService } from '../services/orders';
 import { storeService } from '../services/stores';
 import { formatDate, formatTime } from '../utils/formatting';
+import { ORDER_TYPE_LABEL, ITEM_STATUS_OPTIONS, PAYMENT_STATUS_LABEL } from '@shared/orderItemStatus';
 import './PendingOrders.css';
-
-const ORDER_TYPE_LABEL = { 'walk-in': 'Walk-in', 'dine-in': 'Dine-in', 'takeaway': 'Takeaway', 'pickup': 'Pickup' };
-
-const ITEM_STATUS_OPTS = [
-  { value: 'pending', label: 'Placed order' },
-  { value: 'start_making', label: 'Preparing' },
-  { value: 'ready_for_pickup', label: 'Ready for pickup' },
-  { value: 'item_done', label: 'Done' },
-];
 
 /** Order status options for dropdown. "Paid" is not an order status—payment is shown in Payment status. */
 const ORDER_STATUS_OPTS = ['New', 'Preparing', 'Pending for Bill', 'Done'];
-const PAYMENT_STATUS_LABEL = { unpaid: 'Unpaid', paid: 'Paid', partial: 'Partial', refunded: 'Refunded' };
+const ITEM_STATUS_OPTS = ITEM_STATUS_OPTIONS;
 const PENDING_ONLY = ['New', 'Preparing', 'Pending for Bill', 'Paid'];
 /** Statuses that must never appear on Pending Orders (excluded from list and API). */
 const EXCLUDED_FROM_PENDING = ['Cancelled', 'Done', 'Completed'];
@@ -31,12 +23,14 @@ const PendingOrders = () => {
   const [list, setList] = useState([]);
   const [tables, setTables] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [updating, setUpdating] = useState(null); // 'order-{id}' | 'item-{id}'
   const [lastRefresh, setLastRefresh] = useState(new Date());
 
   const load = useCallback(async () => {
     if (!storeId) return;
     setLoading(true);
+    setLoadError(null);
     try {
       const [res, tabs] = await Promise.all([
         orderService.list({
@@ -52,7 +46,9 @@ const PendingOrders = () => {
       setTables(Array.isArray(tabs) ? tabs : []);
       setLastRefresh(new Date());
     } catch (e) {
-      showError(e.response?.data?.error?.message || e.message || 'Failed to load pending orders');
+      const msg = e.response?.data?.error?.message || e.message || 'Failed to load pending orders';
+      setLoadError(msg);
+      showError(msg);
     } finally {
       setLoading(false);
     }
@@ -104,8 +100,8 @@ const PendingOrders = () => {
       <div className="pending-orders-header-row">
         <h1 className="page-title pending-orders-title">Pending Orders</h1>
         <div className="pending-orders-header-actions">
-          <span className="pending-orders-updated" aria-live="polite">
-            Updated {formatTime(lastRefresh)}
+          <span className="pending-orders-updated" aria-live="polite" title="Last time the list was refreshed">
+            Last updated: {formatTime(lastRefresh)}
           </span>
           <button
             type="button"
@@ -122,7 +118,15 @@ const PendingOrders = () => {
         This page auto-refreshes every 10 seconds to show updates from Back of House.
       </p>
 
-      {loading ? (
+      {loadError ? (
+        <div className="pending-orders-error">
+          <p>Could not load pending orders.</p>
+          <p className="pending-orders-error-message">{loadError}</p>
+          <button type="button" onClick={handleRefresh} className="btn-refresh-pending">
+            Retry
+          </button>
+        </div>
+      ) : loading ? (
         <div className="pending-orders-loading">Loading...</div>
       ) : (
         <div className="pending-orders-grid">
@@ -175,7 +179,7 @@ const PendingOrders = () => {
                 <div className="pending-order-payment-row">
                   <label>Payment status:</label>
                   <span className={`pending-payment-badge payment-${(o.payment_status ?? (['Paid', 'Completed', 'Done'].includes(o.status) ? 'paid' : 'unpaid'))}`}>
-                    {PAYMENT_STATUS_LABEL[o.payment_status ?? (['Paid', 'Completed', 'Done'].includes(o.status) ? 'paid' : 'unpaid')] ?? 'Unpaid'}
+                    {PAYMENT_STATUS_LABEL[o.payment_status ?? (['Paid', 'Completed', 'Done'].includes(o.status) ? 'paid' : 'unpaid')] ?? 'Unpaid' ?? 'Unpaid'}
                   </span>
                 </div>
 

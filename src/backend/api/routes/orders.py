@@ -75,6 +75,7 @@ async def list_orders(
     from_date: Optional[str] = Query(None, alias="date_from", description="Start date YYYY-MM-DD (or YYYY-MM-DD 00:00:00); store TZ, start of day"),
     to_date: Optional[str] = Query(None, alias="date_to", description="End date YYYY-MM-DD (or YYYY-MM-DD 23:59:59); store TZ, end of day"),
     search: Optional[str] = Query(None, description="Order number, customer name, phone, or email"),
+    assigned_to_user_id: Optional[int] = Query(None, description="BOH: only orders with a fulfillment task assigned to this user (for 'My Orders')"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     include_items: bool = Query(False, description="Include order items (and options) in response"),
@@ -92,6 +93,7 @@ async def list_orders(
         from_date=from_date,
         to_date=to_date,
         search=search,
+        assigned_to_user_id=assigned_to_user_id,
         page=page,
         limit=limit,
         include_items=include_items,
@@ -119,7 +121,12 @@ async def list_orders(
         try:
             order_responses.append(OrderResponse.model_validate(o))
         except Exception as e:
-            logger.warning("Order serialization skipped for order id=%s: %s", getattr(o, "id", None), e, exc_info=True)
+            logger.error(
+                "Order serialization skipped for order id=%s (BOH/frontend may miss this order): %s",
+                getattr(o, "id", None),
+                e,
+                exc_info=True,
+            )
     
     return PaginatedResponse(data=order_responses, pagination=pagination)
 

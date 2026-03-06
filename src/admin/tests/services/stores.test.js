@@ -41,6 +41,56 @@ describe('storeService', () => {
     });
   });
 
+  describe('getStoreHours', () => {
+    it('should fetch store hours', async () => {
+      const mockHours = { data: { monday: '09:00-17:00' } };
+      apiClient.get.mockResolvedValue(mockHours);
+
+      const result = await storeService.getStoreHours(1);
+
+      expect(apiClient.get).toHaveBeenCalledWith('/stores/1/hours');
+      expect(result).toEqual(mockHours.data);
+    });
+  });
+
+  describe('updateStoreHours', () => {
+    it('should update store hours', async () => {
+      const hoursData = { monday: '10:00-18:00' };
+      const mockResponse = { data: hoursData };
+      apiClient.put.mockResolvedValue(mockResponse);
+
+      const result = await storeService.updateStoreHours(1, hoursData);
+
+      expect(apiClient.put).toHaveBeenCalledWith('/stores/1/hours', hoursData);
+      expect(result).toEqual(mockResponse.data);
+    });
+  });
+
+  describe('getStoreLanguages', () => {
+    it('should fetch store languages', async () => {
+      const mockData = { data: { languages: ['en', 'fr'] } };
+      apiClient.get.mockResolvedValue(mockData);
+
+      const result = await storeService.getStoreLanguages(1);
+
+      expect(apiClient.get).toHaveBeenCalledWith('/stores/1/languages');
+      expect(result).toEqual(mockData.data);
+    });
+  });
+
+  describe('updateStoreLanguages', () => {
+    it('should update store languages', async () => {
+      const languagesData = { languages: ['en', 'fr', 'zh'] };
+      const mockResponse = { data: languagesData };
+      apiClient.put.mockResolvedValue(mockResponse);
+
+      const result = await storeService.updateStoreLanguages(1, languagesData);
+
+      expect(apiClient.put).toHaveBeenCalledWith('/stores/1/languages', languagesData);
+      expect(result).toEqual(mockResponse.data);
+    });
+  });
+
   describe('updateTheme', () => {
     it('should update store theme', async () => {
       const themeData = { theme_primary_color: '#000000' };

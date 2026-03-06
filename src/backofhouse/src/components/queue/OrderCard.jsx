@@ -1,27 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { formatTime } from '../../utils/formatting';
+import { ITEM_STATUS_OPTIONS_BOH, ORDER_TYPE_LABEL, PAYMENT_STATUS_LABEL } from '@shared/orderItemStatus';
 import './OrderCard.css';
-
-const ITEM_STATUS_OPTIONS = [
-  { value: 'pending', label: 'Placed order' },
-  { value: 'start_making', label: 'Preparing' },
-  { value: 'ready_for_pickup', label: 'Ready for pickup' },
-];
-
-const ORDER_TYPE_LABEL = {
-  'walk-in': 'Walk-in',
-  'dine-in': 'Dine-in',
-  'takeaway': 'Takeaway',
-  'pickup': 'Pickup',
-};
-
-const PAYMENT_STATUS_LABEL = {
-  unpaid: 'Unpaid',
-  partial: 'Partial',
-  paid: 'Paid',
-  refunded: 'Refunded',
-};
 
 const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
   const handleItemStatusChange = (itemId, newStatus) => {
@@ -128,7 +109,7 @@ const OrderCard = ({ order, onMarkWorking, onItemStatusChange, updating }) => {
               disabled={updating === `item-${item.id}`}
               aria-label={`Item status: ${item.product_name_snapshot}`}
             >
-              {ITEM_STATUS_OPTIONS.map((opt) => (
+              {ITEM_STATUS_OPTIONS_BOH.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>

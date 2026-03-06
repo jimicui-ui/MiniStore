@@ -27,6 +27,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     { path: '/reports', label: 'Reports', icon: '📈' },
     { path: '/users', label: 'Users', icon: '👥' },
     { path: '/ui-labels', label: 'UI Labels', icon: '🏷️' },
+    { path: '/status', label: 'System status', icon: '❤️' },
     { path: '/settings', label: 'Store Settings', icon: '⚙️' },
   ];
 

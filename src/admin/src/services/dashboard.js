@@ -38,29 +38,29 @@ export const dashboardService = {
   },
 
   /**
-   * Get today's summary
+   * Get today's summary (daily summary for owner: orders, revenue, tax, discounts, payment methods)
    */
   getTodaySummary: async (storeId) => {
     try {
       const today = new Date().toISOString().split('T')[0];
-      const [ordersSummary, salesReport] = await Promise.all([
-        apiClient.get('/reports/orders/summary', {
-          params: { store_id: storeId, start_date: today, end_date: today },
-        }),
-        apiClient.get('/reports/sales', {
-          params: { store_id: storeId, start_date: today, end_date: today },
-        }),
-      ]);
-
+      const summary = await apiClient.get('/reports/daily-summary', {
+        params: { store_id: storeId, date: today },
+      });
       return {
-        todayOrders: ordersSummary?.total_orders ?? 0,
-        todayRevenue: salesReport?.total_revenue ?? 0,
+        todayOrders: summary?.total_orders ?? 0,
+        todayRevenue: summary?.total_revenue ?? 0,
+        todayTax: summary?.total_tax ?? 0,
+        todayDiscounts: summary?.total_discounts ?? 0,
+        paymentMethods: summary?.payment_methods ?? {},
       };
     } catch (error) {
       console.error('Error fetching today summary:', error);
       return {
         todayOrders: 0,
         todayRevenue: 0,
+        todayTax: 0,
+        todayDiscounts: 0,
+        paymentMethods: {},
       };
     }
   },

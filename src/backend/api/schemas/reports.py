@@ -26,6 +26,16 @@ class DailyOrdersResponse(BaseModel):
     hourly_breakdown: Dict[str, int]
 
 
+class DailySummaryResponse(BaseModel):
+    """Daily summary for owner (end-of-day view): orders, revenue, tax, discounts, payment breakdown."""
+    date: str
+    total_orders: int
+    total_revenue: float
+    total_tax: float
+    total_discounts: float
+    payment_methods: Dict[str, float]
+
+
 class SalesReportResponse(BaseModel):
     """Sales report response schema."""
     total_revenue: float

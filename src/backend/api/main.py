@@ -38,8 +38,18 @@ async def root():
 
 @app.get("/health")
 async def health_check():
-    """Health check endpoint."""
-    return {"status": "healthy"}
+    """Health check endpoint. Includes DB connectivity check."""
+    from sqlalchemy import text
+    from db.session import engine
+    db_ok = False
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        pass
+    status = "healthy" if db_ok else "degraded"
+    return {"status": status, "database": "ok" if db_ok else "error"}
 
 
 # Import and register routers

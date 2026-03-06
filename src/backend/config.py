@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     # Security
     jwt_secret_key: str = Field(..., description="Secret key for JWT token signing")
     jwt_algorithm: str = Field(default="HS256", description="JWT algorithm")
-    access_token_expire_minutes: int = Field(default=1440, description="Access token expiration in minutes (default 24h for all-day staff sessions)")
+    access_token_expire_minutes: int = Field(default=1440, description="Access token expiration in minutes (1440 = 24h; align with frontend 24h session so staff are not logged out mid-shift")
     refresh_token_expire_days: int = Field(default=7, description="Refresh token expiration in days")
     
     # File Storage

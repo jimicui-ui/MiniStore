@@ -40,14 +40,14 @@ from tests.fixtures.users import (  # noqa: F401
 
 
 # Test database URL - Uses MSSQL with provided credentials
-# Server: localhost:1433
-# User: sa
-# Password: Admin123
-# Database: MiniStore (default) or MiniStore_Test if TEST_DATABASE_URL is set
-TEST_DATABASE_URL = os.getenv(
-    "TEST_DATABASE_URL",
-    "mssql+pyodbc://sa:Admin123@localhost:1433/MiniStore?driver=ODBC+Driver+17+for+SQL+Server"
+# Server: localhost:1433 | User: sa | Password: Admin123 | Database: MiniStore
+# Encrypt=no is used by default so local SQL Server without TLS works.
+# Override TEST_DATABASE_URL to use a different server or add/remove options.
+_TEST_DEFAULT = (
+    "mssql+pyodbc://sa:Admin123@localhost:1433/MiniStore?"
+    "driver=ODBC+Driver+17+for+SQL+Server&Encrypt=no"
 )
+TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL", _TEST_DEFAULT)
 
 
 @pytest.fixture(scope="session")

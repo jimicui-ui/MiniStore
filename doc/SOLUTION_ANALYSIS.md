@@ -62,8 +62,7 @@
 
 ### 3.5 BOH — Folder naming inconsistency
 
-- **Current:** BOH app lives under `src/BackOfHouse/` (capital B, O, H). Other portals use lowercase (`admin`, `cashier`). Docs and user references often say "backofhouse" or "BOH".
-- **Action:** Optional: rename `BackOfHouse` → `backofhouse` for consistency and to avoid case-sensitive path issues on some systems. Update any scripts/READMEs that reference the path.
+- **Done:** BOH app has been renamed to `src/backofhouse/` (lowercase) for consistency with admin/cashier and to avoid case-sensitive path issues.
 
 ### 3.6 Product description snapshot (BOH/cashier display)
 
@@ -212,14 +211,14 @@ Use this list to pick what to improve or fix next. Items are ordered by impact a
 | 1 | **Admin: token refresh on 401** | Avoid unnecessary logouts when access token expires; retry once with refresh token like Cashier/BOH. | `admin/src/services/api.js` – add `tryRefresh()` and use it in response interceptor before redirect. |
 | 2 | **Fulfillment API: return assignee display name** | BOH shows "User #123" instead of a name. Return `assigned_user: { id, display_name }` from task/order-by-task so BOH can show "Assigned: John". | Backend: fulfillment schema + route that loads `assigned_user` and serializes it. |
 | 3 | **Cashier: show last-updated time on Pending Orders** | Staff see when the list was last refreshed (you already have the data). | `cashier/src/pages/PendingOrders.jsx` – display `lastRefresh` (e.g. "Updated 10:32 AM"). |
-| 4 | **BOH: Retry button styling in empty state** | Make the Retry button in the empty state use the same class as the header Refresh (e.g. `btn-refresh`) so it’s clearly a primary action. | `BackOfHouse/src/pages/PrepQueue.jsx` + `PrepQueue.css` if needed. |
+| 4 | **BOH: Retry button styling in empty state** | Make the Retry button in the empty state use the same class as the header Refresh (e.g. `btn-refresh`) so it’s clearly a primary action. | `src/backofhouse/src/pages/PrepQueue.jsx` + `PrepQueue.css` if needed. |
 
 ### Medium effort (better UX or consistency)
 
 | # | What | Why | Where |
 |---|------|-----|--------|
 | 5 | **BOH: optional sound or flash for new orders** | Kitchen doesn’t miss new orders. Store "previous order count" or "last order id", on load if count increased or new id → play short beep or flash. | BOH PrepQueue: compare previous vs current orders after load; optional Settings toggle "New order sound". |
-| 6 | **BOH folder rename: BackOfHouse → backofhouse** | Matches admin/cashier and avoids case issues on Linux. | Rename folder; update any scripts, README, or docs that reference the path. |
+| 6 | **BOH folder rename: BackOfHouse → backofhouse** | Matches admin/cashier and avoids case issues on Linux. | **Done:** Folder renamed to `src/backofhouse/`. |
 | 7 | **Shared constants for item status labels** | One source of truth for "Placed order", "Preparing", "Ready for pickup", "Done" so BOH and Cashier never drift. | e.g. `shared/constants.js` or per-app constant imported by PendingOrders and OrderCard. |
 | 8 | **Backend: orders list filter by assigned_to_user_id** | "My Orders" in BOH could be done server-side instead of merging tasks client-side. | Backend `list_orders` (or a dedicated BOH endpoint): accept `assigned_to_user_id`, join fulfillment_tasks and filter. |
 
@@ -237,7 +236,7 @@ Use this list to pick what to improve or fix next. Items are ordered by impact a
 | # | What | Why | Where |
 |---|------|-----|--------|
 | 13 | **Investigate any remaining empty order** | If BOH still ever gets an order with missing fields, backend now logs "Order serialization skipped for order id=X". Check logs and fix the root cause (e.g. missing field, bad data). | Backend logs; optional: add a simple admin or debug endpoint that returns raw order by id for comparison with OrderResponse. |
-| 14 | **Unused BOH searchOrder** | `searchOrder` in BOH orders service was used only by the removed test button. Remove it or keep for a future "Search order by number" feature. | `BackOfHouse/src/services/orders.js` – remove `searchOrder` or leave and document for future use. |
+| 14 | **Unused BOH searchOrder** | `searchOrder` in BOH orders service was used only by the removed test button. Remove it or keep for a future "Search order by number" feature. | `src/backofhouse/src/services/orders.js` – remove `searchOrder` or leave and document for future use. |
 
 ### Recommended order to tackle
 

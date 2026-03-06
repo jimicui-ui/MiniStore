@@ -1,7 +1,7 @@
 """
 Reporting service for generating business reports.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, date
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
 from sqlalchemy.orm import Session
@@ -113,7 +113,38 @@ class ReportingService:
             "total_items": total_items,
             "hourly_breakdown": hourly_breakdown
         }
-    
+
+    def get_daily_summary(
+        self,
+        store_id: Optional[int] = None,
+        target_date: Optional[date] = None
+    ) -> Dict[str, Any]:
+        """Get daily summary for owner: orders, revenue, tax, discounts, payment methods for one day."""
+        if not target_date:
+            target_date = datetime.now(timezone.utc).date()
+        if isinstance(target_date, datetime):
+            target_date = target_date.date()
+        start = datetime.combine(target_date, datetime.min.time())
+        end = datetime.combine(target_date, datetime.max.time())
+        summary = self.get_orders_summary(
+            store_id=store_id,
+            start_date=start,
+            end_date=end
+        )
+        sales = self.get_sales_report(
+            store_id=store_id,
+            start_date=start,
+            end_date=end
+        )
+        return {
+            "date": target_date.isoformat(),
+            "total_orders": summary["total_orders"],
+            "total_revenue": summary["total_revenue"],
+            "total_tax": sales["total_tax"],
+            "total_discounts": sales["total_discounts"],
+            "payment_methods": sales["payment_methods"],
+        }
+
     def get_sales_report(
         self,
         store_id: Optional[int] = None,

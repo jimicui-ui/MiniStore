@@ -496,6 +496,7 @@ BEGIN
         [order_id] INT NOT NULL,
         [product_id] INT NOT NULL,
         [product_name_snapshot] NVARCHAR(255) NOT NULL,
+        [product_description_snapshot] NVARCHAR(MAX) NULL,
         [unit_price] DECIMAL(10,2) NOT NULL,
         [quantity] INT NOT NULL DEFAULT 1,
         [line_subtotal] DECIMAL(10,2) NOT NULL,

@@ -49,11 +49,38 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - 401 redirect to login
+async function tryRefresh() {
+  const ref = localStorage.getItem('refresh_token');
+  if (!ref) return false;
+  try {
+    const res = await axios.post(
+      `${API_BASE_URL}/api/${API_VERSION}/auth/refresh`,
+      { refresh_token: ref },
+      { headers: { 'Content-Type': 'application/json' } }
+    );
+    const tok = res.data?.access_token;
+    if (tok) {
+      localStorage.setItem('access_token', tok);
+      return true;
+    }
+  } catch (_) {
+    // ignore
+  }
+  return false;
+}
+
+// Response interceptor - on 401 try refresh once, then redirect to login
 apiClient.interceptors.response.use(
   (response) => response.data,
   async (error) => {
     if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
+      const isRefresh = (error.config?.url || '').includes('/auth/refresh');
+      if (!isRefresh && (await tryRefresh())) {
+        if (error.config) {
+          error.config.headers.Authorization = `Bearer ${localStorage.getItem('access_token')}`;
+          return apiClient.request(error.config);
+        }
+      }
       clearAuthAndRedirect();
     }
     return Promise.reject(error);

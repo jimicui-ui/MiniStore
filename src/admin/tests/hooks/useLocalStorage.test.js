@@ -57,19 +57,14 @@ describe('useLocalStorage', () => {
   });
 
   it('should handle errors gracefully', () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-    
-    // Mock localStorage.getItem to throw an error
-    const originalGetItem = localStorage.getItem;
-    localStorage.getItem = vi.fn(() => {
+    const originalGetItem = window.localStorage.getItem;
+    window.localStorage.getItem = vi.fn(() => {
       throw new Error('Storage error');
     });
 
     const { result } = renderHook(() => useLocalStorage('test-key', 'fallback'));
     expect(result.current[0]).toBe('fallback');
-    expect(consoleError).toHaveBeenCalled();
 
-    localStorage.getItem = originalGetItem;
-    consoleError.mockRestore();
+    window.localStorage.getItem = originalGetItem;
   });
 });

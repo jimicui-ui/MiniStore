@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { useDebounce } from '../../src/hooks/useDebounce';
 
 describe('useDebounce', () => {
@@ -24,15 +24,13 @@ describe('useDebounce', () => {
 
     expect(result.current).toBe('initial');
 
-    // Change value
     rerender({ value: 'updated', delay: 500 });
-    expect(result.current).toBe('initial'); // Should still be initial
+    expect(result.current).toBe('initial');
 
-    // Fast-forward time
-    vi.advanceTimersByTime(500);
-    await waitFor(() => {
-      expect(result.current).toBe('updated');
+    await act(async () => {
+      vi.advanceTimersByTime(500);
     });
+    expect(result.current).toBe('updated');
   });
 
   it('should cancel previous timeout on rapid changes', async () => {
@@ -42,15 +40,18 @@ describe('useDebounce', () => {
     );
 
     rerender({ value: 'change1' });
-    vi.advanceTimersByTime(200);
-    rerender({ value: 'change2' });
-    vi.advanceTimersByTime(200);
-    rerender({ value: 'change3' });
-    vi.advanceTimersByTime(500);
-
-    await waitFor(() => {
-      expect(result.current).toBe('change3');
+    await act(async () => {
+      vi.advanceTimersByTime(200);
     });
+    rerender({ value: 'change2' });
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+    });
+    rerender({ value: 'change3' });
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(result.current).toBe('change3');
   });
 
   it('should respect custom delay', async () => {
@@ -60,12 +61,14 @@ describe('useDebounce', () => {
     );
 
     rerender({ value: 'updated', delay: 1000 });
-    vi.advanceTimersByTime(500);
+    await act(async () => {
+      vi.advanceTimersByTime(500);
+    });
     expect(result.current).toBe('initial');
 
-    vi.advanceTimersByTime(500);
-    await waitFor(() => {
-      expect(result.current).toBe('updated');
+    await act(async () => {
+      vi.advanceTimersByTime(500);
     });
+    expect(result.current).toBe('updated');
   });
 });

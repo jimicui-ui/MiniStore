@@ -49,6 +49,7 @@ class OrderItem(Base):
     order_id = Column(Integer, ForeignKey("orders.id", ondelete="NO ACTION"), nullable=False, index=True)
     product_id = Column(Integer, ForeignKey("products.id", ondelete="NO ACTION"), nullable=False, index=True)
     product_name_snapshot = Column(String(255), nullable=False)
+    product_description_snapshot = Column(Text, nullable=True)
     unit_price = Column(Numeric(10, 2), nullable=False)
     quantity = Column(Integer, nullable=False, default=1)
     line_subtotal = Column(Numeric(10, 2), nullable=False)

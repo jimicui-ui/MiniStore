@@ -27,7 +27,7 @@ export const orderService = {
     return response.data || response;
   },
 
-  // Search for order by order_number (for debugging)
+  // Search for order by order_number (optional future "Search order" feature)
   searchOrder: async (orderNumber, storeId) => {
     const params = { store_id: storeId, search: orderNumber, limit: 10 };
     const response = await apiClient.get('/orders', { params });

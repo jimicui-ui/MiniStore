@@ -11,6 +11,7 @@ from api.dependencies import get_db, get_current_user, require_admin
 from api.schemas.reports import (
     OrdersSummaryResponse,
     DailyOrdersResponse,
+    DailySummaryResponse,
     SalesReportResponse,
     ExportReportRequest
 )
@@ -53,6 +54,18 @@ async def get_daily_orders_report(
     service = ReportingService(db)
     report = service.get_daily_orders_report(store_id=store_id, date=date_param)
     return report
+
+
+@router.get("/daily-summary", response_model=DailySummaryResponse, status_code=status.HTTP_200_OK)
+async def get_daily_summary(
+    store_id: Optional[int] = Query(None),
+    date_param: Optional[date] = Query(None, alias="date"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin)
+):
+    """Daily summary for owner: today's orders, revenue, tax, discounts, payment breakdown."""
+    service = ReportingService(db)
+    return service.get_daily_summary(store_id=store_id, target_date=date_param)
 
 
 @router.get("/sales", response_model=SalesReportResponse, status_code=status.HTTP_200_OK)

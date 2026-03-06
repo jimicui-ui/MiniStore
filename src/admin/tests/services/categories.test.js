@@ -37,7 +37,7 @@ describe('categoryService', () => {
 
       const result = await categoryService.getCategory(1);
 
-      expect(apiClient.get).toHaveBeenCalledWith('/categories/1');
+      expect(apiClient.get).toHaveBeenCalledWith('/categories/1', { params: {} });
       expect(result).toEqual(mockCategory);
     });
   });

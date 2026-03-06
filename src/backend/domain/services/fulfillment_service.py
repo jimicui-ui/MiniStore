@@ -3,7 +3,7 @@ Fulfillment service for order fulfillment workflow.
 """
 from datetime import datetime, timezone
 from typing import Optional, List
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from domain.models.fulfillment import FulfillmentTask
 from domain.models.order import Order
@@ -49,14 +49,15 @@ class FulfillmentService:
         return task
     
     def get_fulfillment_task(self, order_id: int) -> FulfillmentTask:
-        """Get fulfillment task for an order."""
-        task = self.db.query(FulfillmentTask).filter(
-            FulfillmentTask.order_id == order_id
-        ).first()
-        
+        """Get fulfillment task for an order (with assigned_user loaded for display name)."""
+        task = (
+            self.db.query(FulfillmentTask)
+            .options(joinedload(FulfillmentTask.assigned_user))
+            .filter(FulfillmentTask.order_id == order_id)
+            .first()
+        )
         if not task:
             raise NotFoundError("FulfillmentTask", order_id)
-        
         return task
     
     def list_fulfillment_tasks(
@@ -65,17 +66,16 @@ class FulfillmentService:
         status: Optional[str] = None,
         assigned_to_user_id: Optional[int] = None
     ) -> list[FulfillmentTask]:
-        """List fulfillment tasks with filters."""
-        from typing import Optional, List
-        
-        query = self.db.query(FulfillmentTask)
-        
+        """List fulfillment tasks with filters (assigned_user loaded for display name)."""
+        query = (
+            self.db.query(FulfillmentTask)
+            .options(joinedload(FulfillmentTask.assigned_user))
+        )
         if store_id:
             query = query.filter(FulfillmentTask.store_id == store_id)
         if status:
             query = query.filter(FulfillmentTask.status == status)
         if assigned_to_user_id:
             query = query.filter(FulfillmentTask.assigned_to_user_id == assigned_to_user_id)
-        
         return query.order_by(FulfillmentTask.created_at.desc()).all()
 

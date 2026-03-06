@@ -1,0 +1,16 @@
+{
+  "name": "ministore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MiniStore — Admin, Cashier, BackOfHouse portals + Backend. Run all apps with one command.",
+  "scripts": {
+    "start": "concurrently -n api,admin,cashier,boh -c blue,green,yellow,magenta \"npm run start:backend\" \"npm run start:admin\" \"npm run start:cashier\" \"npm run start:backofhouse\"",
+    "start:backend": "cd src/backend && python -m uvicorn api.main:app --reload --host 0.0.0.0 --port 8000",
+    "start:admin": "cd src/admin && npm run dev",
+    "start:cashier": "cd src/cashier && npm run dev",
+    "start:backofhouse": "cd src/backofhouse && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

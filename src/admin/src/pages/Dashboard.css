@@ -67,6 +67,26 @@
   margin: 0;
 }
 
+.daily-summary-card {
+  margin-bottom: 1.5rem;
+}
+
+.daily-summary-card .daily-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.payment-methods-today ul {
+  margin: 0.5rem 0 0 1.5rem;
+  padding: 0;
+}
+
+.payment-methods-today li {
+  margin: 0.25rem 0;
+}
+
 .dashboard-sections {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));

@@ -10,6 +10,10 @@ import './PrepQueue.css';
 
 const BOH_NEW_ORDER_SOUND_KEY = 'boh_new_order_sound';
 
+function getSoundEnabled() {
+  return localStorage.getItem(BOH_NEW_ORDER_SOUND_KEY) !== 'false';
+}
+
 function playNewOrderBeep() {
   try {
     const audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -28,13 +32,6 @@ function playNewOrderBeep() {
   }
 }
 
-const ORDER_TYPE_LABEL = {
-  'walk-in': 'Walk-in',
-  'dine-in': 'Dine-in',
-  'takeaway': 'Takeaway',
-  'pickup': 'Pickup',
-};
-
 const PrepQueue = ({ filterAssignedToMe = false }) => {
   const { user } = useAuth();
   const { showSuccess, showError } = useToast();
@@ -43,15 +40,19 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   const [updating, setUpdating] = useState(null);
   const [lastRefresh, setLastRefresh] = useState(new Date());
   const [newOrderFlash, setNewOrderFlash] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(getSoundEnabled);
   const previousOrderIdsRef = useRef(new Set());
   const initialLoadRef = useRef(true);
 
   const loadOrders = useCallback(async () => {
     if (!storeId) return;
     setLoading(true);
+    setLoadError(null);
     try {
       // BOH prep queue: New, Preparing, and Paid (Paid may still have items not ready). Exclude only Pending for Bill.
       // _t prevents browser/proxy cache so new POS orders appear without manual refresh.
@@ -63,6 +64,7 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
         language,
         _t: Date.now(),
       };
+      // Optional: pass assigned_to_user_id for strict "only my orders" (would exclude New unassigned); current "My Orders" keeps client-side filter to include New unassigned.
 
       // Fetch orders
       // apiClient interceptor returns res.data, so response is the parsed JSON body
@@ -146,8 +148,7 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
         const previousIds = previousOrderIdsRef.current;
         const hasNewOrders = [...currentIds].some((id) => !previousIds.has(id));
         if (hasNewOrders) {
-          const soundEnabled = localStorage.getItem(BOH_NEW_ORDER_SOUND_KEY) !== 'false';
-          if (soundEnabled) playNewOrderBeep();
+          if (getSoundEnabled()) playNewOrderBeep();
           setNewOrderFlash(true);
           const t = setTimeout(() => setNewOrderFlash(false), 800);
           return () => clearTimeout(t);
@@ -160,6 +161,7 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
       setLastRefresh(new Date());
     } catch (error) {
       const errorMsg = error.response?.data?.error?.message || error.response?.data?.message || error.message || 'Failed to load orders';
+      setLoadError(errorMsg);
       showError(errorMsg);
     } finally {
       setLoading(false);
@@ -205,13 +207,57 @@ const PrepQueue = ({ filterAssignedToMe = false }) => {
     loadOrders();
   };
 
+  const handleSoundToggle = (e) => {
+    const checked = e.target.checked;
+    localStorage.setItem(BOH_NEW_ORDER_SOUND_KEY, checked ? 'true' : 'false');
+    setSoundEnabled(checked);
+  };
+
   if (!storeId) {
     return <div className="prep-queue-loading">Loading...</div>;
   }
 
   return (
     <div className={`prep-queue-page ${newOrderFlash ? 'prep-queue-flash' : ''}`}>
-      {loading && orders.length === 0 ? (
+      <div className="prep-queue-header">
+        <h1 className="page-title">Prep Queue</h1>
+        <div className="header-actions">
+          <button
+            type="button"
+            onClick={() => setShowSettings(!showSettings)}
+            className="btn-link"
+            aria-expanded={showSettings}
+            aria-label="Settings"
+          >
+            Settings
+          </button>
+          <button type="button" onClick={handleRefresh} className="btn-refresh" disabled={loading}>
+            {loading ? 'Refreshing...' : 'Refresh'}
+          </button>
+        </div>
+      </div>
+      {showSettings && (
+        <div className="prep-queue-settings" role="region" aria-label="Prep queue settings">
+          <label className="prep-queue-settings-label">
+            <input
+              type="checkbox"
+              checked={soundEnabled}
+              onChange={handleSoundToggle}
+              aria-describedby="boh-sound-desc"
+            />
+            <span id="boh-sound-desc">Play sound when new order arrives</span>
+          </label>
+        </div>
+      )}
+      {loadError ? (
+        <div className="prep-queue-empty prep-queue-error">
+          <p>Could not load orders.</p>
+          <p className="prep-queue-error-message">{loadError}</p>
+          <button onClick={handleRefresh} className="btn-refresh" type="button">
+            Retry
+          </button>
+        </div>
+      ) : loading && orders.length === 0 ? (
         <div className="prep-queue-loading">Loading orders...</div>
       ) : orders.length === 0 ? (
         <div className="prep-queue-empty">

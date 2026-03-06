@@ -25,6 +25,7 @@ import BackOfHouseList from '../pages/BackOfHouse/BackOfHouseList';
 import PaymentsList from '../pages/Payments/PaymentsList';
 import Reports from '../pages/Reports/Reports';
 import UILabelsList from '../pages/UILabels/UILabelsList';
+import Status from '../pages/Status';
 
 const AppRoutes = () => {
   const { isAuthenticated, isLoading } = useAuth();
@@ -243,6 +244,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <UILabelsList />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/status"
+        element={
+          <ProtectedRoute>
+            <Status />
           </ProtectedRoute>
         }
       />

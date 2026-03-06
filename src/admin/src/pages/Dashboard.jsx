@@ -19,6 +19,9 @@ const Dashboard = () => {
     totalUsers: 0,
     todayOrders: 0,
     todayRevenue: 0,
+    todayTax: 0,
+    todayDiscounts: 0,
+    paymentMethods: {},
     totalTax: 0,
     totalDiscounts: 0,
   });
@@ -56,6 +59,9 @@ const Dashboard = () => {
         totalUsers: usersCount,
         todayOrders: todaySummary.todayOrders,
         todayRevenue: todaySummary.todayRevenue,
+        todayTax: todaySummary.todayTax ?? 0,
+        todayDiscounts: todaySummary.todayDiscounts ?? 0,
+        paymentMethods: todaySummary.paymentMethods ?? {},
       });
       setRecentOrders(orders);
       setLowStockItems(lowStock);
@@ -150,6 +156,24 @@ const Dashboard = () => {
           </div>
         </Card>
       </div>
+
+      {/* Daily summary: tax, discounts, payment types today */}
+      <Card title="Today's summary" className="dashboard-section daily-summary-card">
+        <div className="daily-summary-grid">
+          <div><strong>Tax collected:</strong> {formatCurrency(stats.todayTax)}</div>
+          <div><strong>Discounts applied:</strong> {formatCurrency(stats.todayDiscounts)}</div>
+        </div>
+        {Object.keys(stats.paymentMethods || {}).length > 0 && (
+          <div className="payment-methods-today">
+            <strong>Payment methods today:</strong>
+            <ul>
+              {Object.entries(stats.paymentMethods).map(([method, amount]) => (
+                <li key={method}>{method}: {formatCurrency(amount)}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </Card>
 
       <div className="dashboard-sections">
         {/* Recent Orders */}

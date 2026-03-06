@@ -139,12 +139,14 @@ class OrderService:
         
         # Create order items
         for item_data in order_items_data:
+            prod = item_data["product"]
             order_item = OrderItem(
                 store_id=store_id,
                 order_id=order.id,
-                product_id=item_data["product"].id,
-                product_name_snapshot=item_data["product"].name,
-                unit_price=item_data["product"].base_price,
+                product_id=prod.id,
+                product_name_snapshot=prod.name,
+                product_description_snapshot=getattr(prod, "description", None) or None,
+                unit_price=prod.base_price,
                 quantity=item_data["quantity"],
                 line_subtotal=item_data["line_subtotal"],
                 line_discount=Decimal("0.00"),  # Item-level discount not implemented yet
@@ -155,7 +157,7 @@ class OrderService:
             )
             self.db.add(order_item)
             self.db.flush()  # Get order_item.id
-            
+
             # Create order item options
             if "options" in item_data:
                 for option_data in item_data["options"]:
@@ -194,6 +196,7 @@ class OrderService:
         from_date: Optional[str] = None,
         to_date: Optional[str] = None,
         search: Optional[str] = None,
+        assigned_to_user_id: Optional[int] = None,
         page: int = 1,
         limit: int = 20,
         include_items: bool = False,
@@ -209,11 +212,18 @@ class OrderService:
         from datetime import datetime, time
         from sqlalchemy import or_
         from sqlalchemy.orm import joinedload
+        from domain.models.fulfillment import FulfillmentTask
 
         query = self.db.query(Order)
 
         if store_id:
             query = query.filter(Order.store_id == store_id)
+        if assigned_to_user_id is not None:
+            query = query.filter(
+                Order.fulfillment_tasks.any(
+                    FulfillmentTask.assigned_to_user_id == assigned_to_user_id
+                )
+            )
         if only_with_items_not_ready:
             # Orders where at least one item is still "placed order" or "preparing" (not ready for pickup)
             query = query.filter(
@@ -413,12 +423,14 @@ class OrderService:
                 product_data["product_options"]
             )
             
+            prod = product_data["product"]
             order_item = OrderItem(
                 store_id=store.id,
                 order_id=order.id,
-                product_id=product_data["product"].id,
-                product_name_snapshot=product_data["product"].name,
-                unit_price=product_data["product"].base_price,
+                product_id=prod.id,
+                product_name_snapshot=prod.name,
+                product_description_snapshot=getattr(prod, "description", None) or None,
+                unit_price=prod.base_price,
                 quantity=item_data["quantity"],
                 line_subtotal=item_calc["line_subtotal"],
                 line_discount=Decimal("0.00"),
@@ -429,7 +441,7 @@ class OrderService:
             )
             self.db.add(order_item)
             self.db.flush()
-            
+
             # Create order item options
             if "options" in item_data:
                 for option_data in item_data["options"]:

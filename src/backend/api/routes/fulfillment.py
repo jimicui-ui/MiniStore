@@ -2,7 +2,7 @@
 Fulfillment workflow API routes.
 """
 from fastapi import APIRouter, Depends, HTTPException, status, Query
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 from typing import Optional, List
 
 from api.dependencies import get_db, get_current_user
@@ -82,8 +82,13 @@ async def get_fulfillment_task_by_id(
     """Get fulfillment task details."""
     from domain.models.fulfillment import FulfillmentTask
     from domain.exceptions import NotFoundError
-    
-    task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
+
+    task = (
+        db.query(FulfillmentTask)
+        .options(joinedload(FulfillmentTask.assigned_user))
+        .filter(FulfillmentTask.id == task_id)
+        .first()
+    )
     if not task:
         raise NotFoundError("FulfillmentTask", task_id)
     return task
@@ -99,8 +104,13 @@ async def assign_fulfillment_task(
     """Reassign task to different user."""
     from domain.models.fulfillment import FulfillmentTask
     from domain.exceptions import NotFoundError
-    
-    task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
+
+    task = (
+        db.query(FulfillmentTask)
+        .options(joinedload(FulfillmentTask.assigned_user))
+        .filter(FulfillmentTask.id == task_id)
+        .first()
+    )
     if not task:
         raise NotFoundError("FulfillmentTask", task_id)
     
@@ -127,10 +137,15 @@ async def mark_task_ready(
     from domain.exceptions import NotFoundError
     from datetime import datetime, timezone
     
-    task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
+    task = (
+        db.query(FulfillmentTask)
+        .options(joinedload(FulfillmentTask.assigned_user))
+        .filter(FulfillmentTask.id == task_id)
+        .first()
+    )
     if not task:
         raise NotFoundError("FulfillmentTask", task_id)
-    
+
     # Mark all items as ready_for_pickup
     order = task.order
     for item in order.items:
@@ -161,11 +176,16 @@ async def complete_fulfillment_task(
     from domain.models.fulfillment import FulfillmentTask
     from domain.exceptions import NotFoundError
     from datetime import datetime, timezone
-    
-    task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
+
+    task = (
+        db.query(FulfillmentTask)
+        .options(joinedload(FulfillmentTask.assigned_user))
+        .filter(FulfillmentTask.id == task_id)
+        .first()
+    )
     if not task:
         raise NotFoundError("FulfillmentTask", task_id)
-    
+
     task.status = "completed"
     task.completed_at = datetime.now(timezone.utc)
     
@@ -187,11 +207,16 @@ async def cancel_fulfillment_task(
     """Cancel fulfillment task."""
     from domain.models.fulfillment import FulfillmentTask
     from domain.exceptions import NotFoundError
-    
-    task = db.query(FulfillmentTask).filter(FulfillmentTask.id == task_id).first()
+
+    task = (
+        db.query(FulfillmentTask)
+        .options(joinedload(FulfillmentTask.assigned_user))
+        .filter(FulfillmentTask.id == task_id)
+        .first()
+    )
     if not task:
         raise NotFoundError("FulfillmentTask", task_id)
-    
+
     task.status = "cancelled"
     
     db.commit()

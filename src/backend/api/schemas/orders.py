@@ -61,6 +61,7 @@ class OrderItemResponse(BaseModel):
     id: int
     product_id: int
     product_name_snapshot: str
+    product_description_snapshot: Optional[str] = None
     unit_price: Decimal
     quantity: int
     line_subtotal: Decimal

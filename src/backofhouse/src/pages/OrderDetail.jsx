@@ -242,7 +242,7 @@ const OrderDetail = () => {
             <div className="info-grid">
               <div><strong>Task Status:</strong> {fulfillmentTask.status}</div>
               {fulfillmentTask.assigned_to_user_id && (
-                <div><strong>Assigned To:</strong> User ID {fulfillmentTask.assigned_to_user_id}</div>
+                <div><strong>Assigned To:</strong> {fulfillmentTask.assigned_user?.display_name || `User #${fulfillmentTask.assigned_to_user_id}`}</div>
               )}
               {fulfillmentTask.started_at && (
                 <div><strong>Started:</strong> {formatDate(fulfillmentTask.started_at)}</div>
